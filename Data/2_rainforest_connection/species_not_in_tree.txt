@@ -1,0 +1,19 @@
+Amazona_lilacina -> Amazona_autumnalis
+Ara_ambigua -> Ara_ambiguus
+Cantorchilus_leucopogon -> Thryothorus_leucopogon
+Clibanornis_rubiginosus -> Automolus_rubiginosus
+Cryptoleucopteryx_plumbea -> Leucopternis_plumbeus
+Cyanoloxia_cyanoides -> Cyanocompsa_cyanoides
+Dryobates_callonotus -> Veniliornis callonotus
+Gymnopithys_bicolor -> Gymnopithys_leucaspis
+Hafferia_zeledoni -> Myrmeciza immaculata
+Lophostrix_cristata -> fehlt
+Momotus_subrufescens -> Momotus_momota
+Pharomachrus_auriceps -> fehlt
+Philydor_rufum -> fehlt
+Poliocrania_exsul -> Myrmeciza_exsul
+Pseudastur_occidentalis -> fehlt
+Schiffornis_veraepacis -> Schiffornis_turdina
+Sipia_nigricauda -> Myrmeciza_nigricauda
+Sporophila_funerea -> Oryzoborus_funereus
+Trogon_mesurus -> fehlt

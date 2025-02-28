@@ -4,6 +4,7 @@ library(ape)
 library(picante)
 library(vegan)
 library(dplyr)
+library(readr)
 
 
 ## ================================================================================================ ##
@@ -14,8 +15,7 @@ library(dplyr)
 ##  filename | plot | bird1 | bird2 |...
 ##                  |  0    |  1    |... 
 
-data_complete <- read.table("Data/3_birdNET/birdNET_threshold05.csv", header=T, check.names = F,sep=";")
-
+data_complete <- read.table("Data/2_rainforest_connection/Threshold_0.9/rainforestConnect_threshold09.csv", header=T, check.names = F,sep=";")
 
 # Remove plots with all zero values (ACN1) and plots without context information (CR16)
 data_filtered <- data_complete[!data_complete$plot %in% c("ACN1", "CR16"), ] # => 85 plots
@@ -30,7 +30,7 @@ colnames(data_filtered)[3:ncol(data_filtered)] <- gsub(" ", "_", colnames(data_f
 
 com_td <- data_filtered
 
-write.csv(com_td, file = "Data/2_rainforest_connection/betadiv/com_td.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(com_td, file = "Data/2_rainforest_connection/Threshold_0.9/betadiv/com_td.csv", row.names = FALSE, fileEncoding = "UTF-8")
 
 
 #---------------------------
@@ -39,8 +39,27 @@ write.csv(com_td, file = "Data/2_rainforest_connection/betadiv/com_td.csv", row.
 
 com_pd <- com_td
 
-##### load phylo tree and compare with data_com 
-tr <- read.tree(file = "Data/TreeBirds334Canande.tre")
+## Standardize bird names to match the tree bird names
+# Load mapping
+bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=T, check.names = F,sep=";")
+
+# Create a named vector for renaming
+rename_vector <- setNames(bird_name_mapping$birdnet_rfc_tree, bird_name_mapping$rfc_birdnet)
+
+# Get current column names
+old_names <- colnames(com_pd)
+
+# Replace using vectorized approach
+new_names <- ifelse(old_names %in% names(rename_vector),
+                    rename_vector[old_names],
+                    old_names)
+
+# Assign new names back to the dataframe
+colnames(com_pd) <- new_names
+
+
+## load phylo tree and compare with data_com 
+load("Data/TreeBirds_birdnet_rfc.rda")
 
 # check which column names in com_pd are not present in the tip labels of the phylogenetic tree tr.
 names(com_pd)[!names(com_pd)%in%tr$tip.label]
@@ -52,8 +71,8 @@ com_pd <- com_pd[, c(1:2, match(tr$tip.label, names(com_pd)[-c(1:2)]) + 2)]
 all(names(com_pd)[-c(1, 2)] == tr$tip.label)
 
 
-write.csv(com_pd, file = "Data/1_experts/betadiv/com_pd.csv", row.names = FALSE, fileEncoding = "UTF-8")
-save(tr, file = "Data/1_experts/bird_tree.rda")
+write.csv(com_pd, file = "Data/2_rainforest_connection/Threshold_0.9/betadiv/com_pd.csv", row.names = FALSE, fileEncoding = "UTF-8")
+save(tr, file = "Data/2_rainforest_connection/Threshold_0.9/bird_tree.rda")
 
 
 #-------------------------
@@ -64,24 +83,51 @@ com_fd <- com_td
 
 ##### load bird traits dataframe
 
-traits <- read.csv("Data/CommunityAllplots334BirdSpecies_TraitsAvonet.csv", sep=";")
+traits <- read.csv("Data/birdnet_rfc_TraitsAvonet.csv", sep=";")
 
-# check which column names in com_fd are not present in the Name.Phylogeny.Latin column of traits
-names(com_fd)[!names(com_fd) %in% traits$Name.Phylogeny.Latin]
+## Standardize bird names to match the avonet trait names
+# Load mapping
+bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=T, check.names = F,sep=";")
+
+# Create a named vector for renaming
+rename_vector <- setNames(bird_name_mapping$avonet, bird_name_mapping$rfc_birdnet)
+
+# Get current column names
+old_names <- colnames(com_fd)
+
+# Replace using vectorized approach
+new_names <- ifelse(old_names %in% names(rename_vector),
+                    rename_vector[old_names],
+                    old_names)
+
+# Assign new names back to the dataframe
+colnames(com_fd) <- new_names
+
+
+# check which column names in com_fd are not present in the Species2 column of traits
+names(com_fd)[!names(com_fd) %in% traits$Species3]
+
+# find and drop species in traits that are not in the com_fd
+traits <- traits[traits$Species3 %in% names(com_fd), ]
+
 # reorder the columns of com_fd to match the order of traits
-com_fd <- com_fd[, c(1:2, match(traits$Name.Phylogeny.Latin, names(com_fd)[-c(1:2)]) + 2)]
+com_fd <- com_fd[, c(1:2, match(traits$Species3, names(com_fd)[-c(1:2)]) + 2)]
 
-##### clean up traits 
-row.names(traits) <- traits$Name.Phylogeny.Latin
+# check if all column names of com_fd (except plot and filename) now exactly match the species of the traits dataset
+all(names(com_fd)[-c(1, 2)] == traits$Species3)
+
+
+## clean up traits 
+row.names(traits) <- traits$Species3
 
 # Create a copy of traits to work on
 traits_cleaned <- traits
 
 # List of columns that should be numeric
-numeric_cols <- c("BeakLength_Culmen", "BeakLength_Nares", "BeakWidth", "BeakDepth", 
-                  "TarsusLength", "WingLength", "KippsDistance", "Secondary1", 
-                  "Hand.WingIndex", "TailLength", "Mass", "MinLatitude", 
-                  "MaxLatitude", "CentroidLatitude", "CentroidLongitude", "RangeSize")
+numeric_cols <- c("Beak.Length_Culmen", "Beak.Length_Nares", "Beak.Width", "Beak.Depth", 
+                  "Tarsus.Length", "Wing.Length", "Kipps.Distance", "Secondary1", 
+                  "Hand.Wing.Index", "Tail.Length", "Mass", "Min.Latitude", 
+                  "Max.Latitude", "Centroid.Latitude", "Centroid.Longitude", "Range.Size")
 
 # Function to convert columns to numeric
 convert_to_numeric <- function(column) {
@@ -101,23 +147,23 @@ traits <- traits_cleaned
 
 traits$log_mass <- log(traits$Mass)
 
-mod.beak.l <- lm(log(BeakLength_Culmen) ~ log(Mass), data = traits)
+mod.beak.l <- lm(log(Beak.Length_Culmen) ~ log(Mass), data = traits)
 traits$beak_length_res <- mod.beak.l$residuals
 
-mod.beak.w <- lm(log(BeakWidth) ~ log(Mass), data = traits)
+mod.beak.w <- lm(log(Beak.Width) ~ log(Mass), data = traits)
 traits$beak_width_res <- mod.beak.w$residuals
 
-mod.tarsus <- lm(log(TarsusLength) ~ log(Mass), data = traits)
+mod.tarsus <- lm(log(Tarsus.Length) ~ log(Mass), data = traits)
 traits$tarsus_res <- mod.tarsus$residuals
 
-mod.wing <- lm(log(WingLength) ~ log(Mass), data = traits)
+mod.wing <- lm(log(Wing.Length) ~ log(Mass), data = traits)
 traits$wing_res <- mod.wing$residuals
 
-mod.tail <- lm(log(TailLength) ~ log(Mass), data = traits)
+mod.tail <- lm(log(Tail.Length) ~ log(Mass), data = traits)
 traits$tail_res <- mod.tail$residuals
 
 
-keep <- c("Hand-WingIndex","HabitatDensity","Migration","TrophicNiche","PrimaryLifestyle",
+keep <- c("Hand.Wing.Index","Habitat.Density","Migration","Trophic.Niche","Primary.Lifestyle",
           "beak_length_res","beak_width_res","tarsus_res","wing_res","tail_res","log_mass")
 
 
@@ -133,8 +179,8 @@ distM <- cluster::daisy(x = traits, metric = "gower") %>% as.matrix()
 
 
 
-write.csv(com_fd, file = "Data/1_experts/betadiv/com_fd.csv", row.names = FALSE, fileEncoding = "UTF-8")
-save(distM, file = "Data/1_experts/trait_matrix.rda")
+write.csv(com_fd, file = "Data/2_rainforest_connection/Threshold_0.9/betadiv/com_fd.csv", row.names = FALSE, fileEncoding = "UTF-8")
+save(distM, file = "Data/2_rainforest_connection/Threshold_0.9/trait_matrix.rda")
 
 
 #-----------------------
@@ -163,18 +209,18 @@ save(distM, file = "Data/1_experts/trait_matrix.rda")
 com_td_inci = lapply(unique(com_td$plot), function(i) com_td %>% filter(plot == i) %>% .[,-(1:2)] %>% t)
 names(com_td_inci) = unique(com_td$plot)   ## incidence raw data for iNEXT.3D format
 
-save(com_td_inci, file = "Data/1_experts/alphadiv/com_td_inci.RData")
+save(com_td_inci, file = "Data/2_rainforest_connection/Threshold_0.9/alphadiv/com_td_inci.RData")
 
 
 ## PD
 com_pd_inci = lapply(unique(com_pd$plot), function(i) com_pd %>% filter(plot == i) %>% .[,-(1:2)] %>% t)
 names(com_pd_inci) = unique(com_pd$plot)   ## incidence raw data for iNEXT.3D format
 
-save(com_pd_inci, file = "Data/1_experts/alphadiv/com_pd_inci.RData")
+save(com_pd_inci, file = "Data/2_rainforest_connection/Threshold_0.9/alphadiv/com_pd_inci.RData")
 
 
 ## FD
 com_fd_inci = lapply(unique(com_fd$plot), function(i) com_fd %>% filter(plot == i) %>% .[,-(1:2)] %>% t)
 names(com_fd_inci) = unique(com_fd$plot)   ## incidence raw data for iNEXT.3D format
 
-save(com_fd_inci, file = "Data/1_experts/alphadiv/com_fd_inci.RData")
+save(com_fd_inci, file = "Data/2_rainforest_connection/Threshold_0.9/alphadiv/com_fd_inci.RData")
