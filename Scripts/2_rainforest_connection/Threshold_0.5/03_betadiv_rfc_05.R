@@ -27,11 +27,15 @@ com_pd <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/com_pd.cs
 load(file = "Data/2_rainforest_connection/Threshold_0.5/bird_tree.rda")
 
 # Load functional diversity data
-com_fd <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/com_fd.csv", row.names = NULL)
+com_fd <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/com_fd.csv", row.names = NULL, check.names = FALSE)
 load(file = "Data/2_rainforest_connection/Threshold_0.5/trait_matrix.rda")
 
 # Load com_td_inci for computing SC
-load("Data/2_rainforest_connection/Threshold_0.5/alphadiv/com_td_inci.RData")
+load("Data/2_rainforest_connection/Threshold_0.5/alphadiv/com_fd_inci.RData")
+
+
+# check if all column names of com_fd (except plot and filename) now exactly match the species of the traits dataset
+all(names(com_fd)[-c(1, 2)] == names(distM))
 
 
 #--------------------------------------------
