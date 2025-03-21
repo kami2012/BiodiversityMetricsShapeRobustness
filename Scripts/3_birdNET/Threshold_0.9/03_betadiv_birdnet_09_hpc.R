@@ -38,18 +38,18 @@ source("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Scripts/DivPairCoverage
 #--------------
 
 # Load taxonomic diversity data
-com_td <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/com_td.csv", row.names = NULL)
+com_td <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/com_td.csv", row.names = NULL)
 
 # Load phylogenetic diversity data
-com_pd <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/com_pd.csv", row.names = NULL)
-load(file = "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/bird_tree.rda")
+com_pd <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/com_pd.csv", row.names = NULL)
+load(file = "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/bird_tree.rda")
 
 # Load functional diversity data
-com_fd <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/com_fd.csv", row.names = NULL, check.names = FALSE)
-load(file = "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/trait_matrix.rda")
+com_fd <- read.csv("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/com_fd.csv", row.names = NULL, check.names = FALSE)
+load(file = "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/trait_matrix.rda")
 
 # Load com_td_inci for computing SC
-load("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/alphadiv/com_td_inci.RData")
+load("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/alphadiv/com_td_inci.RData")
 
 
 #--------------------------------------------
@@ -71,20 +71,20 @@ SC <- median(info$`SC(2T)`) # 0.9956312
 ## Use function iNEXTbeta3D_pair3D AND sample coverage to compute similarity index.
 
 pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 64)
-save(pairwise_TD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/pairwise_TD.rda")
+save(pairwise_TD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/pairwise_TD.rda")
 
 
 pairwise_PD = iNEXTbeta3D_pair3D(com_pd, div0="PD", SC = SC, datatype0 = "incidence_raw", PDTree0 = tr, 
                                    parallel = T, cpus = 64)
-save(pairwise_PD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/pairwise_PD.rda")
+save(pairwise_PD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/pairwise_PD.rda")
 
 
 pairwise_FD = iNEXTbeta3D_pair3D(com_fd, div0="FD", SC = SC, datatype0 = "incidence_raw", FDdistM0 = distM, 
                                    parallel = T, cpus = 64)
-save(pairwise_FD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/pairwise_FD.rda")
+save(pairwise_FD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/pairwise_FD.rda")
 
 
-save(pairwise_TD, pairwise_PD, pairwise_FD , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/pairwise_TD_PD_FD.rda")
+save(pairwise_TD, pairwise_PD, pairwise_FD , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/pairwise_TD_PD_FD.rda")
 #load("Data/2_rainforest_connection/Threshold_0.9/betadiv/pairwise_TD_PD_FD.rda")
 
 
@@ -117,9 +117,9 @@ dis_com_q2est_fd <- 1- pairwise_FD[["Matrices"]][["mor_hor_est"]]
 
 
 
-save(dis_com_q0est_td, dis_com_q1est_td, dis_com_q2est_td , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/distances_com_exp_tax.rda")
-save(dis_com_q0est_pd, dis_com_q1est_pd, dis_com_q2est_pd , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/distances_com_exp_phy.rda")
-save(dis_com_q0est_fd, dis_com_q1est_fd, dis_com_q2est_fd , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdnet/Threshold_0.9/betadiv/distances_com_exp_func.rda")
+save(dis_com_q0est_td, dis_com_q1est_td, dis_com_q2est_td , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/distances_com_exp_tax.rda")
+save(dis_com_q0est_pd, dis_com_q1est_pd, dis_com_q2est_pd , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/distances_com_exp_phy.rda")
+save(dis_com_q0est_fd, dis_com_q1est_fd, dis_com_q2est_fd , file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.9/betadiv/distances_com_exp_func.rda")
 
 
 
