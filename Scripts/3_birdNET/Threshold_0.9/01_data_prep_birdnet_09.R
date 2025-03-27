@@ -26,6 +26,13 @@ colnames(data_filtered)[3:ncol(data_filtered)] <- gsub(" ", "_", colnames(data_f
 # Drop the column "Asemospiza_obscura"
 data_filtered <- data_filtered[, !names(data_filtered) %in% "Asemospiza_obscura"]
 
+# Merge Hafferia_immaculata and Hafferia_zeledoni
+data_filtered$Hafferia_immaculata <- pmax(data_filtered$Hafferia_immaculata, data_filtered$Hafferia_zeledoni, na.rm = TRUE)
+
+# Delete the Hafferia_zeledoni column
+data_filtered$Hafferia_zeledoni <- NULL
+
+
 #------------------------
 ## Taxonomic Diversity ##
 #------------------------

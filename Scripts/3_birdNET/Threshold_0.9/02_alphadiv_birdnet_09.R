@@ -5,6 +5,9 @@ Sys.setenv(LANG = "en")
 library(iNEXT.3D)
 library(ape)
 
+# working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
+
 ## =============================================================== ##
 ## Calculate estimated alpha diversity (TD, PD, FD; q = (0, 1, 2))
 
@@ -32,7 +35,7 @@ load(file = "Data/3_birdNET/Threshold_0.9/trait_matrix.rda")
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
-SC <- median(info$`SC(2T)`) # 0.9604906
+SC <- median(info$`SC(2T)`) # 0.9605008
 
 # Histogram of the extrapolated Sampling Coverages (2T)
 png("Plots/3_birdNET/Threshold_0.9/histogram_sc.png")

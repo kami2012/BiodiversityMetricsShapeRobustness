@@ -1,28 +1,23 @@
 rm(list=ls(all=TRUE))
 
-# Set user library path
-.libPaths("~/R/library")
+options(repos = c(CRAN = "https://cran.rstudio.com"))
 
-# Install and load required packages
-if (!requireNamespace("iNEXT.3D", quietly = TRUE)) {
-  install.packages("iNEXT.3D", lib = "~/R/library")
+# Set user library path (choose one directory for consistency)
+.libPaths("~/R-4.4.0/library")
+
+# Define required packages
+packages <- c("iNEXT.3D", "iNEXT.beta3D", "snowfall")
+
+# Install missing packages
+installed <- rownames(installed.packages())
+missing_packages <- packages[!(packages %in% installed)]
+if (length(missing_packages) > 0) {
+  install.packages(missing_packages, lib = "~/R-4.4.0/library")
 }
-library(iNEXT.3D, lib.loc = "~/R/library")
 
-if (!requireNamespace("iNEXT.beta3D", quietly = TRUE)) {
-  install.packages("iNEXT.beta3D", lib = "~/R/library")
-}
-library(iNEXT.beta3D, lib.loc = "~/R/library")
+# Load packages
+lapply(packages, library, character.only = TRUE)
 
-if (!requireNamespace("snowfall", quietly = TRUE)) {
-  install.packages("snowfall", lib = "~/R/library")
-}
-library(snowfall, lib.loc = "~/R/library")
-
-
-# Check the number of available cores
-library(parallel)
-cat("Detected cores: ", detectCores(), "\n")
 
 # DivPair Demo by Joerg and Anne
 # updated by Oliver, 15.04.2024
@@ -59,7 +54,7 @@ load("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
-SC <- median(info$`SC(2T)`) # 0.9956312
+SC <- median(info$`SC(2T)`) # 0.9830596
 
 
 #----------------------------------------------------------------------
@@ -70,17 +65,15 @@ SC <- median(info$`SC(2T)`) # 0.9956312
 
 ## Use function iNEXTbeta3D_pair3D AND sample coverage to compute similarity index.
 
-#pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 64)
-#save(pairwise_TD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.5/betadiv/pairwise_TD.rda")
+pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 64)
+save(pairwise_TD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.5/betadiv/pairwise_TD.rda")
 
 
-pairwise_PD = iNEXTbeta3D_pair3D(com_pd, div0="PD", SC = SC, datatype0 = "incidence_raw", PDTree0 = tr, 
-                                   parallel = T, cpus = 64)
+pairwise_PD = iNEXTbeta3D_pair3D(com_pd, div0="PD", SC = SC, datatype0 = "incidence_raw", PDTree0 = tr, parallel = T, cpus = 64)
 save(pairwise_PD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.5/betadiv/pairwise_PD.rda")
 
 
-pairwise_FD = iNEXTbeta3D_pair3D(com_fd, div0="FD", SC = SC, datatype0 = "incidence_raw", FDdistM0 = distM, 
-                                   parallel = T, cpus = 64)
+pairwise_FD = iNEXTbeta3D_pair3D(com_fd, div0="FD", SC = SC, datatype0 = "incidence_raw", FDdistM0 = distM, parallel = T, cpus = 64)
 save(pairwise_FD, file= "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_0.5/betadiv/pairwise_FD.rda")
 
 

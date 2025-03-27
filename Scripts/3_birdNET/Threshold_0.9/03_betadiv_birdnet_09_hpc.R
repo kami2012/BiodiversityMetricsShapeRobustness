@@ -3,21 +3,16 @@ rm(list=ls(all=TRUE))
 # Set user library path
 .libPaths("~/R/library")
 
-# Install and load required packages
-if (!requireNamespace("iNEXT.3D", quietly = TRUE)) {
-  install.packages("iNEXT.3D", lib = "~/R/library")
-}
-library(iNEXT.3D, lib.loc = "~/R/library")
+# Install and load required packages if not already installed
+packages <- c("iNEXT.3D", "iNEXT.beta3D", "snowfall")
 
-if (!requireNamespace("iNEXT.beta3D", quietly = TRUE)) {
-  install.packages("iNEXT.beta3D", lib = "~/R/library")
+# Loop through the packages and install if not already present
+for (pkg in packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg, lib = "~/R/library")
+  }
+  library(pkg, lib.loc = "~/R/library")
 }
-library(iNEXT.beta3D, lib.loc = "~/R/library")
-
-if (!requireNamespace("snowfall", quietly = TRUE)) {
-  install.packages("snowfall", lib = "~/R/library")
-}
-library(snowfall, lib.loc = "~/R/library")
 
 
 # Check the number of available cores
@@ -59,7 +54,7 @@ load("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Threshold_
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
-SC <- median(info$`SC(2T)`) # 0.9956312
+SC <- median(info$`SC(2T)`) # 0.9605008
 
 
 #----------------------------------------------------------------------

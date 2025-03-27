@@ -27,7 +27,7 @@ com_pd <- read.csv("Data/3_birdNET/Threshold_0.5/betadiv/com_pd.csv", row.names 
 load(file = "Data/3_birdNET/Threshold_0.5/bird_tree.rda")
 
 # Load functional diversity data
-com_fd <- read.csv("Data/3_birdNET/Threshold_0.5/betadiv/com_fd.csv", row.names = NULL)
+com_fd <- read.csv("Data/3_birdNET/Threshold_0.5/betadiv/com_fd.csv", row.names = NULL, check.names = FALSE)
 load(file = "Data/3_birdNET/Threshold_0.5/trait_matrix.rda")
 
 # Load com_td_inci for computing SC
@@ -41,7 +41,7 @@ load("Data/3_birdNET/Threshold_0.5/alphadiv/com_td_inci.RData")
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
-SC <- median(info$`SC(2T)`) # 0.9829815
+SC <- median(info$`SC(2T)`) # 0.9830596
 
 
 #----------------------------------------------------------------------

@@ -27,7 +27,7 @@ com_pd <- read.csv("Data/2_rainforest_connection/Threshold_0.9/betadiv/com_pd.cs
 load(file = "Data/2_rainforest_connection/Threshold_0.9/bird_tree.rda")
 
 # Load functional diversity data
-com_fd <- read.csv("Data/2_rainforest_connection/Threshold_0.9/betadiv/com_fd.csv", row.names = NULL)
+com_fd <- read.csv("Data/2_rainforest_connection/Threshold_0.9/betadiv/com_fd.csv", row.names = NULL, check.names = FALSE)
 load(file = "Data/2_rainforest_connection/Threshold_0.9/trait_matrix.rda")
 
 # Load com_td_inci for computing SC

@@ -26,6 +26,13 @@ colnames(data_filtered)[3:ncol(data_filtered)] <- gsub(" ", "_", colnames(data_f
 # Drop the column "Asemospiza_obscura"
 data_filtered <- data_filtered[, !names(data_filtered) %in% "Asemospiza_obscura"]
 
+# Merge Hafferia_immaculata and Hafferia_zeledoni
+data_filtered$Hafferia_immaculata <- pmax(data_filtered$Hafferia_immaculata, data_filtered$Hafferia_zeledoni, na.rm = TRUE)
+
+# Delete the Hafferia_zeledoni column
+data_filtered$Hafferia_zeledoni <- NULL
+
+
 #------------------------
 ## Taxonomic Diversity ##
 #------------------------
@@ -43,7 +50,7 @@ com_pd <- com_td
 
 ## Standardize bird names to match the tree bird names
 # Load mapping
-bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=T, check.names = F,sep=";")
+bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=TRUE, sep=";", check.names=FALSE)
 
 # Create a named vector for renaming
 rename_vector <- setNames(bird_name_mapping$birdnet_rfc_tree, bird_name_mapping$rfc_birdnet)

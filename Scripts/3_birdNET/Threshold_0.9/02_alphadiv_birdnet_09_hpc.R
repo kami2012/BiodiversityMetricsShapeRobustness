@@ -41,7 +41,7 @@ load(file = "/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/Data/3_birdNET/Thr
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
-SC <- median(info$`SC(2T)`) # 0.9829815
+SC <- median(info$`SC(2T)`) # 0.9605008
 
 
 #-----------------------------------------------------------------
