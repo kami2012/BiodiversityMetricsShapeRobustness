@@ -1,6 +1,9 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
+# Working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
+
 ## ============================================================================================================ ##
 ## Test Correlation of Alpha-Diversity (TD, PD, FD; q = (0, 1, 2)) between expert annotations and AI detections
 

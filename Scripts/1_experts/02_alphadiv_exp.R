@@ -5,6 +5,10 @@ Sys.setenv(LANG = "en")
 library(iNEXT.3D)
 library(ape)
 
+# Working directory
+#setwd("E:/Manuscripts/2_KI_ecuador")
+setwd("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/")
+
 ## ================================================================================================ ##
 ## Calculate estimated alpha diversity (TD, PD, FD; q = (0, 1, 2))
 
