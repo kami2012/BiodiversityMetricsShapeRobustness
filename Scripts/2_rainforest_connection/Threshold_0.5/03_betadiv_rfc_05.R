@@ -1,9 +1,13 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
-
+library(iNEXT.3D)
 library(iNEXT.beta3D)
 library(snowfall)
+
+# Working directory
+#setwd("E:/Manuscripts/2_KI_ecuador")
+setwd("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/")
 
 # DivPair Demo by Joerg and Anne
 # updated by Oliver, 15.04.2024
@@ -31,11 +35,7 @@ com_fd <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/com_fd.cs
 load(file = "Data/2_rainforest_connection/Threshold_0.5/trait_matrix.rda")
 
 # Load com_td_inci for computing SC
-load("Data/2_rainforest_connection/Threshold_0.5/alphadiv/com_fd_inci.RData")
-
-
-# check if all column names of com_fd (except plot and filename) now exactly match the species of the traits dataset
-all(names(com_fd)[-c(1, 2)] == names(distM))
+load("Data/2_rainforest_connection/Threshold_0.5/alphadiv/com_td_inci.RData")
 
 
 #--------------------------------------------

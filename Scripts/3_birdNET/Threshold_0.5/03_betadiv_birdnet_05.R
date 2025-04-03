@@ -1,9 +1,13 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
-
+library(iNEXT.3D)
 library(iNEXT.beta3D)
 library(snowfall)
+
+# Working directory
+#setwd("E:/Manuscripts/2_KI_ecuador")
+setwd("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/")
 
 # DivPair Demo by Joerg and Anne
 # updated by Oliver, 15.04.2024
@@ -52,24 +56,24 @@ SC <- median(info$`SC(2T)`) # 0.9830596
 
 ## Use function iNEXTbeta3D_pair3D AND sample coverage to compute similarity index.
 
-pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 8)
+pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 100)
 save(pairwise_TD, file= "Data/3_birdNET/Threshold_0.5/betadiv/pairwise_TD.rda")
 
 
 pairwise_PD = iNEXTbeta3D_pair3D(com_pd, div0="PD", SC = SC, datatype0 = "incidence_raw", PDTree0 = tr, 
-                                   parallel = T, cpus = 8)
+                                   parallel = T, cpus = 100)
 save(pairwise_PD, file= "Data/3_birdNET/Threshold_0.5/betadiv/pairwise_PD.rda")
 
 
 pairwise_FD = iNEXTbeta3D_pair3D(com_fd, div0="FD", SC = SC, datatype0 = "incidence_raw", FDdistM0 = distM, 
-                                   parallel = T, cpus = 8)
+                                   parallel = T, cpus = 100)
 save(pairwise_FD, file= "Data/3_birdNET/Threshold_0.5/betadiv/pairwise_FD.rda")
 
 
-save(pairwise_TD, pairwise_PD, pairwise_FD , file= "data/pairwise_TD_PD_FD.rda")
-#load("Data/2_rainforest_connection/Threshold_0.5/betadiv/pairwise_TD_PD_FD.rda")
+save(pairwise_TD, pairwise_PD, pairwise_FD , file= "Data/3_birdNET/Threshold_0.5/betadiv/pairwise_TD_PD_FD.rda")
 
-load("Data/3_birdNET/Threshold_0.5/betadiv/pairwise_TD.rda")
+
+
 
 
 ## Compute dissimilarity matrices for the different diversities (taxonomic, pyhlogenetic and functional) and Hill numbers (q0, q1, q2)
