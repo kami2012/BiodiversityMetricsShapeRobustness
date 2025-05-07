@@ -1,6 +1,9 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
+# Working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
+
 ## ============================================================================================================ ##
 ## Test Correlation of Beta-Diversity (TD, PD, FD; q = (0, 1, 2)) between expert annotations and AI detections
 
@@ -10,111 +13,393 @@ Sys.setenv(LANG = "en")
 #--------------
 
 # experts
-experts_nmds1 <- read.csv("Data/1_experts/betadiv/nmds_axis1.csv", row.names = NULL)
+experts_nmds1 <- read.csv("Data/1_experts/betadiv/categories_nmds1.csv", row.names = NULL)
+# Sort by Plot_ID
+experts_nmds1 <- experts_nmds1[order(experts_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+experts_nmds1 <- experts_nmds1[, 9:ncol(experts_nmds1)]
 
 # rfc
-rfc_05_nmds1 <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/nmds_axis1.csv")
-#rfc_09_nmds1 <- read.csv("Data/2_rainforest_connection/Threshold_0.9/betadiv/nmds_axis1.csv")
+rfc_05_nmds1 <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+rfc_05_nmds1 <- rfc_05_nmds1[order(rfc_05_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+rfc_05_nmds1 <- rfc_05_nmds1[, 9:ncol(rfc_05_nmds1)]
+
+rfc_09_nmds1 <- read.csv("Data/2_rainforest_connection/Threshold_0.9/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+rfc_09_nmds1 <- rfc_09_nmds1[order(rfc_09_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+rfc_09_nmds1 <- rfc_09_nmds1[, 9:ncol(rfc_09_nmds1)]
 
 # birdNET
-birdNET_05_nmds1 <- read.csv("Data/3_birdNET/Threshold_0.5/betadiv/nmds_axis1.csv")
-#birdNET_09_nmds1 <- read.csv("Data/3_birdNET/Threshold_0.9/betadiv/nmds_axis1.csv")
+birdNET_05_nmds1 <- read.csv("Data/3_birdNET/Threshold_0.5/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+birdNET_05_nmds1 <- birdNET_05_nmds1[order(birdNET_05_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+birdNET_05_nmds1 <- birdNET_05_nmds1[, 9:ncol(birdNET_05_nmds1)]
+
+birdNET_09_nmds1 <- read.csv("Data/3_birdNET/Threshold_0.9/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+birdNET_09_nmds1 <- birdNET_09_nmds1[order(birdNET_09_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+birdNET_09_nmds1 <- birdNET_09_nmds1[, 9:ncol(birdNET_09_nmds1)]
+
+# birdNET_retrained
+birdNETRe_05_nmds1 <- read.csv("Data/4_birdNET_retrained/Threshold_0.5/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+birdNETRe_05_nmds1 <- birdNETRe_05_nmds1[order(birdNETRe_05_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+birdNETRe_05_nmds1 <- birdNETRe_05_nmds1[, 9:ncol(birdNETRe_05_nmds1)]
+
+birdNETRe_09_nmds1 <- read.csv("Data/4_birdNET_retrained/Threshold_0.9/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+birdNETRe_09_nmds1 <- birdNETRe_09_nmds1[order(birdNETRe_09_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+birdNETRe_09_nmds1 <- birdNETRe_09_nmds1[, 9:ncol(birdNETRe_09_nmds1)]
 
 
+#-------------------------------------
+## Plot Beta-Diversity (Treshold 0.5)
+#-------------------------------------
 
-#--------------------------
-## Plot Beta Diversity (TD)
-#--------------------------
+# Save R^2
+r2_results <- data.frame(Model = character(),
+                         Threshold = numeric(),
+                         Diversity = character(),
+                         q = numeric(),
+                         R2 = numeric(),
+                         stringsAsFactors = FALSE)
 
-# Save the plot as a PDF
-png("Plots/betadiv/TD_Threshold0.5.png", width = 170, height = 200, units = "mm", res = 1000)
+# Iterate over columns 1 to n in chunks of 3
+divTypes <- c("TD", "PD", "FD") 
+titles <- c("Taxonomic Beta Diversity (Threshold 0.5)", "Phylogenetic Beta Diversity (Threshold 0.5)", "Functional Beta Diversity (Threshold 0.5)") 
 
+# Define the number of columns per iteration
+cols_per_iter <- 3
+col_start <- 1
 
-layout(matrix(c(1, 2, 
-                3, 4, 
-                5, 6), 
-              ncol = 2, 
-              byrow = TRUE), 
-       widths = c(1, 1), 
-       heights = c(1, 1, 1))
-
-par(mar = c(2, 1.5, 0.5, 1), oma = c(4, 4, 4, 4)) # bottom, left, top, right
-par(bg = "white")
-
-# Define colors for consistency
-birdnet_col <- "darkblue"
-rfc_col <- "forestgreen"
-
-
-# Loop through q orders and create the plots
-for (i in 2:4) {  # Loop through columns 2 to 4
+for (i in seq_along(divTypes)) {
   
-  # Experts vs. BirdNET (Threshold 0.5)
-  lm_birdnet <- lm(experts_nmds1[[i]] ~ birdNET_05_nmds1[[i]])
-  r2_birdnet <- summary(lm_birdnet)$r.squared
-  
-  plot(birdNET_05_nmds1[[i]], experts_nmds1[[i]], 
-       #xlab = "Community [birdNET 0.5, 333 birds]", 
-       #ylab = "Community [experts, 334 birds]", 
-       pch = 1)
-  
-  # Calculate the x-range for the current data
-  x_range <- range(birdNET_05_nmds1[[i]], na.rm = TRUE)
-  # Compute the predicted y-values for these endpoints using the model coefficients
-  y_pred <- coef(lm_birdnet)[1] + coef(lm_birdnet)[2] * x_range
-  # Draw the line segment
-  lines(x_range, y_pred, col = birdnet_col, lwd = 2)
-  
-  #abline(lm_birdnet, col = birdnet_col, lwd = 2)
-  
-  # Add R² to the plot
-  text(x = max(birdNET_05_nmds1[[i]]) * 0.6, 
-       y = min(experts_nmds1[[i]]) * 0.8, 
-       labels = paste("R² =", round(r2_birdnet, 2)), 
-       col = birdnet_col, 
-       cex = 1.5)
-  
-  # Experts vs. RFC (Threshold 0.5)
-  lm_rfc <- lm(experts_nmds1[[i]] ~ rfc_05_nmds1[[i]])
-  r2_rfc <- summary(lm_rfc)$r.squared
-  
-  plot(rfc_05_nmds1[[i]], experts_nmds1[[i]], 
-       #xlab = "Community [RFC 0.5, 75 birds]",
-       #ylab = "Community [experts, 334 birds]", 
-       pch = 1)
-  
-  #abline(lm_rfc, col = rfc_col, lwd = 2)
-  
-  # Calculate the x-range for the current data
-  x_range <- range(rfc_05_nmds1[[i]], na.rm = TRUE)
-  # Compute the predicted y-values for these endpoints using the model coefficients
-  y_pred <- coef(lm_rfc)[1] + coef(lm_rfc)[2] * x_range
-  # Draw the line segment
-  lines(x_range, y_pred, col = rfc_col, lwd = 2)
-  
-  # Add R² to the plot
-  text(x = min(rfc_05_nmds1[[i]], na.rm = TRUE) * 0.6, 
-       y = min(experts_nmds1[[i]], na.rm = TRUE) * 0.8, 
-       labels = paste("R² =", round(r2_rfc, 2)), 
-       col = rfc_col, 
-       cex = 1.5)
+  # Iterate over columns in sets of 3
+  while (col_start <= ncol(experts_nmds1)) {
+    
+    col_end <- min(col_start + 2, ncol(experts_nmds1))  # Ensure col_end does not exceed total columns
+    
+    # Extract subsets of data
+    exp_subset_div <- experts_nmds1[, col_start:col_end]  # Extract columns for experts
+    rfc_subset_div <- rfc_05_nmds1[, col_start:col_end]   # Extract columns for RFC
+    birdnet_subset_div <- birdNET_05_nmds1[, col_start:col_end]  # Extract columns for BirdNET
+    birdnetRe_subset_div <- birdNETRe_05_nmds1[, col_start:col_end]  # Extract columns for BirdNET_retrained
+    
+    png_filename <- paste0("Plots/betadiv/", divTypes[i], "_Threshold0.5", ".png")
+    png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+    
+    # Layout for 3 plots
+    layout(matrix(1:9, ncol = 3, byrow = TRUE),
+           widths = rep(1, 3),
+           heights = rep(1, 3))
+    
+    par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
+        oma = c(4, 4, 3, 3))    # outer margins for shared axes and title
+    par(bg = "white")
+    
+    # Define colors for consistency
+    birdnet_col <- "#1f78b4"
+    birdnetRe_col <- "#6a3d9a"
+    rfc_col <- "#33a02c"
+    
+    # Loop through q orders (0, 1, 2) 
+    for (j in 1:cols_per_iter) {
+      # Extract the j-th column from the subset
+      exp_q <- exp_subset_div[, j]
+      rfc_q <- rfc_subset_div[, j]
+      birdnet_q <- birdnet_subset_div[, j]
+      birdnetRe_q <- birdnetRe_subset_div[, j]
+      
+      
+      # ---------- Experts vs. BirdNET ------------
+      lm_birdnet <- lm(exp_q ~ birdnet_q)
+      r2_birdnet <- summary(lm_birdnet)$r.squared
+      
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "BirdNET",
+        Threshold = 0.5,
+        Diversity = divTypes[i],
+        q = j - 1,  # q values are 0, 1, 2 corresponding to j = 1, 2, 3
+        R2 = r2_birdnet
+      ))
+      
+      plot(birdnet_q, exp_q, 
+           xlab = "BirdNET [334 species]", 
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(birdnet_col, alpha.f = 0.4))
+      abline(lm_birdnet, col = birdnet_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22, 
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1,  
+           labels = paste("R² =", round(r2_birdnet, 2)), 
+           col = birdnet_col, 
+           cex = 1.2)  
+      
+      # ---------- Experts vs. BirdNET_retrained ----------
+      lm_birdnetRe <- lm(exp_q ~ birdnetRe_q)
+      r2_birdnetRe <- summary(lm_birdnetRe)$r.squared
+      
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "BirdNET_retrained",
+        Threshold = 0.5,
+        Diversity = divTypes[i],
+        q = j - 1,  # q values are 0, 1, 2 corresponding to j = 1, 2, 3
+        R2 = r2_birdnetRe
+      ))
+      
+      plot(birdnetRe_q, exp_q, 
+           xlab = "BirdNET_retrained [138 species]", 
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
+      abline(lm_birdnetRe, col = birdnetRe_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22, 
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1,  
+           labels = paste("R² =", round(r2_birdnetRe, 2)), 
+           col = birdnetRe_col, 
+           cex = 1.2)  
+      
+      # ---------- Experts vs. RFC ----------
+      lm_rfc <- lm(exp_q ~ rfc_q)
+      r2_rfc <- summary(lm_rfc)$r.squared
+      
+      # Add R² for RFC
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "RFC",
+        Threshold = 0.5,
+        Diversity = divTypes[i],
+        q = j - 1,
+        R2 = r2_rfc
+      ))
+      
+      plot(rfc_q, exp_q, 
+           xlab = "RFC [75 species]",
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(rfc_col, alpha.f = 0.4))
+      abline(lm_rfc, col = rfc_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22,  
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1, 
+           labels = paste("R² =", round(r2_rfc, 2)), 
+           col = rfc_col, 
+           cex = 1.2)
+    }
+    
+    # Top title
+    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
+    
+    # Bottom
+    mtext("BirdNET, 334 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
+    mtext("BirdNET_retrained, 138 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("RFC, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    
+    # Left
+    mtext("SpeciesRichness [experts, 334 birds]", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    
+    # Right 
+    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
+    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1.4, font = 2)
+    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1.4, font = 2)
+    
+    dev.off()
+    
+    col_start <- col_start + cols_per_iter  # Increment col_start by the number of columns you iterated over
+    i = i + 1
+  }
 }
-# top
-mtext("Taxonomic Beta Diversity", side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
 
-# left
-mtext("Community [birdNET (T0.5), 333 birds]", side = 1, line = 2, outer = TRUE, at = 0.25, cex = 1, font = 1)
-mtext("Community [RFC (T0.5), 75 birds]", side = 1, line = 2, outer = TRUE, at = 0.75, cex = 1, font = 1)
 
-# bottom 
-mtext("Community [experts, 334 birds]", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+#-------------------------------------
+## Plot Beta-Diversity (Treshold 0.9)
+#-------------------------------------
 
-# right 
-mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
-mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1.4, font = 2)
-mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1.4, font = 2)
+# Iterate over columns 1 to n in chunks of 3
+divTypes <- c("TD", "PD", "FD") 
+titles <- c("Taxonomic Beta Diversity (Threshold 0.9)", "Phylogenetic Beta Diversity (Threshold 0.9)", "Functional Beta Diversity (Threshold 0.9)") 
 
-dev.off()
+# Define the number of columns per iteration
+cols_per_iter <- 3
+col_start <- 1
+
+for (i in seq_along(divTypes)) {
+  
+  # Iterate over columns in sets of 3
+  while (col_start <= ncol(experts_nmds1)) {
+    
+    col_end <- min(col_start + 2, ncol(experts_nmds1))  # Ensure col_end does not exceed total columns
+    
+    # Extract subsets of data
+    exp_subset_div <- experts_nmds1[, col_start:col_end]  # Extract columns for experts
+    rfc_subset_div <- rfc_09_nmds1[, col_start:col_end]   # Extract columns for RFC
+    birdnet_subset_div <- birdNET_09_nmds1[, col_start:col_end]  # Extract columns for BirdNET
+    birdnetRe_subset_div <- birdNETRe_09_nmds1[, col_start:col_end]  # Extract columns for BirdNET_retrained
+    
+    png_filename <- paste0("Plots/betadiv/", divTypes[i], "_Threshold0.9", ".png")
+    png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+    
+    # Layout for 3 plots
+    layout(matrix(1:9, ncol = 3, byrow = TRUE),
+           widths = rep(1, 3),
+           heights = rep(1, 3))
+    
+    par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
+        oma = c(4, 4, 3, 3))    # outer margins for shared axes and title
+    par(bg = "white")
+    
+    # Define colors for consistency
+    birdnet_col <- "#1f78b4"
+    birdnetRe_col <- "#6a3d9a"
+    rfc_col <- "#33a02c"
+    
+    # Loop through q orders (0, 1, 2) 
+    for (j in 1:cols_per_iter) {
+      # Extract the j-th column from the subset
+      exp_q <- exp_subset_div[, j]
+      rfc_q <- rfc_subset_div[, j]
+      birdnet_q <- birdnet_subset_div[, j]
+      birdnetRe_q <- birdnetRe_subset_div[, j]
+      
+      
+      # ---------- Experts vs. BirdNET ------------
+      lm_birdnet <- lm(exp_q ~ birdnet_q)
+      r2_birdnet <- summary(lm_birdnet)$r.squared
+      
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "BirdNET",
+        Threshold = 0.9,
+        Diversity = divTypes[i],
+        q = j - 1,  # q values are 0, 1, 2 corresponding to j = 1, 2, 3
+        R2 = r2_birdnet
+      ))
+      
+      plot(birdnet_q, exp_q, 
+           xlab = "BirdNET [240 species]", 
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(birdnet_col, alpha.f = 0.4))
+      abline(lm_birdnet, col = birdnet_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22, 
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1,  
+           labels = paste("R² =", round(r2_birdnet, 2)), 
+           col = birdnet_col, 
+           cex = 1.2)  
+      
+      # ---------- Experts vs. BirdNET_retrained ----------
+      lm_birdnetRe <- lm(exp_q ~ birdnetRe_q)
+      r2_birdnetRe <- summary(lm_birdnetRe)$r.squared
+      
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "BirdNET_retrained",
+        Threshold = 0.9,
+        Diversity = divTypes[i],
+        q = j - 1,  # q values are 0, 1, 2 corresponding to j = 1, 2, 3
+        R2 = r2_birdnetRe
+      ))
+      
+      plot(birdnetRe_q, exp_q, 
+           xlab = "BirdNET_retrained [127 species]", 
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
+      abline(lm_birdnetRe, col = birdnetRe_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22, 
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1,  
+           labels = paste("R² =", round(r2_birdnetRe, 2)), 
+           col = birdnetRe_col, 
+           cex = 1.2)  
+      
+      # ---------- Experts vs. RFC ----------
+      lm_rfc <- lm(exp_q ~ rfc_q)
+      r2_rfc <- summary(lm_rfc)$r.squared
+      
+      # Add R² for RFC
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "RFC",
+        Threshold = 0.9,
+        Diversity = divTypes[i],
+        q = j - 1,
+        R2 = r2_rfc
+      ))
+      
+      plot(rfc_q, exp_q, 
+           xlab = "RFC [75 species]",
+           ylab = "experts [334 species]", 
+           pch = 1,
+           col = adjustcolor(rfc_col, alpha.f = 0.4))
+      abline(lm_rfc, col = rfc_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22,  
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1, 
+           labels = paste("R² =", round(r2_rfc, 2)), 
+           col = rfc_col, 
+           cex = 1.2)
+    }
+    
+    # Top title
+    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
+    
+    # Bottom
+    mtext("BirdNET, 240 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
+    mtext("BirdNET_retrained, 127 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("RFC, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    
+    # Left
+    mtext("SpeciesRichness [experts, 334 birds]", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    
+    # Right 
+    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
+    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1.4, font = 2)
+    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1.4, font = 2)
+    
+    dev.off()
+    
+    col_start <- col_start + cols_per_iter  # Increment col_start by the number of columns you iterated over
+    i = i + 1
+  }
+}
+
+write.csv(r2_results, "Data/R2.csv", row.names = FALSE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

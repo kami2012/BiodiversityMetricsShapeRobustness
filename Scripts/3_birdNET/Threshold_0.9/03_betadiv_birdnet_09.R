@@ -56,17 +56,17 @@ SC <- median(info$`SC(2T)`) # 0.9605008
 
 ## Use function iNEXTbeta3D_pair3D AND sample coverage to compute similarity index.
 
-pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 128)
+pairwise_TD = iNEXTbeta3D_pair3D(com_td, div0="TD", SC = SC, datatype0 = "incidence_raw", parallel = T, cpus = 64)
 save(pairwise_TD, file= "Data/3_birdNET/Threshold_0.9/betadiv/pairwise_TD.rda")
 
 
 pairwise_PD = iNEXTbeta3D_pair3D(com_pd, div0="PD", SC = SC, datatype0 = "incidence_raw", PDTree0 = tr, 
-                                   parallel = T, cpus = 128)
+                                   parallel = T, cpus = 64)
 save(pairwise_PD, file= "Data/3_birdNET/Threshold_0.9/betadiv/pairwise_PD.rda")
 
 
 pairwise_FD = iNEXTbeta3D_pair3D(com_fd, div0="FD", SC = SC, datatype0 = "incidence_raw", FDdistM0 = distM, 
-                                   parallel = T, cpus = 128)
+                                   parallel = T, cpus = 64)
 save(pairwise_FD, file= "Data/3_birdNET/Threshold_0.9/betadiv/pairwise_FD.rda")
 
 

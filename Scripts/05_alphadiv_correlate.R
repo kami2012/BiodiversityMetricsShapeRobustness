@@ -1,8 +1,12 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
+library(dplyr)
+
 # Working directory
 setwd("E:/Manuscripts/2_KI_ecuador")
+
+
 
 ## ============================================================================================================ ##
 ## Test Correlation of Alpha-Diversity (TD, PD, FD; q = (0, 1, 2)) between expert annotations and AI detections
@@ -157,7 +161,7 @@ for (i in seq_along(divTypes)) {
     r2_birdnet <- summary(lm_birdnet)$r.squared
   
     plot(df_subset_div_q[[5]], df_subset_div_q[[3]], 
-        xlab = "birdNET [239 species]", 
+        xlab = "birdNET [334 species]", 
         ylab = "experts [334 species]", 
         pch = 1)
     abline(lm_birdnet, col = birdnet_col, lwd = 2)
@@ -193,7 +197,7 @@ for (i in seq_along(divTypes)) {
   mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
   
   # left
-  mtext("SpeciesRichness [birdNET, 333 birds]", side = 1, line = 2, outer = TRUE, at = 0.25, cex = 1, font = 1)
+  mtext("SpeciesRichness [birdNET, 334 birds]", side = 1, line = 2, outer = TRUE, at = 0.25, cex = 1, font = 1)
   mtext("SpeciesRichness [RFC, 75 birds]", side = 1, line = 2, outer = TRUE, at = 0.75, cex = 1, font = 1)
   
   # bottom 
@@ -251,7 +255,7 @@ for (i in seq_along(divTypes)) {
     r2_birdnet <- summary(lm_birdnet)$r.squared
     
     plot(df_subset_div_q[[5]], df_subset_div_q[[3]], 
-         xlab = "birdNET [239 species]", 
+         xlab = "birdNET [240 species]", 
          ylab = "experts [334 species]", 
          pch = 1)
     abline(lm_birdnet, col = birdnet_col, lwd = 2)
@@ -287,7 +291,7 @@ for (i in seq_along(divTypes)) {
   mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
   
   # left
-  mtext("SpeciesRichness [birdNET, 333 birds]", side = 1, line = 2, outer = TRUE, at = 0.25, cex = 1, font = 1)
+  mtext("SpeciesRichness [birdNET, 240 birds]", side = 1, line = 2, outer = TRUE, at = 0.25, cex = 1, font = 1)
   mtext("SpeciesRichness [RFC, 75 birds]", side = 1, line = 2, outer = TRUE, at = 0.75, cex = 1, font = 1)
   
   # bottom 

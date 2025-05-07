@@ -2,6 +2,8 @@ rm(list=ls())
 
 library(vegan)
 
+# Working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
 
 
 ## ================================================================================================ ##
@@ -134,7 +136,8 @@ layout(matrix(c(1, 2, 3,
                 4, 5, 6, 
                 7, 8, 9), ncol = 3, byrow = TRUE), 
        widths = c(1, 1, 1), heights = c(1, 1, 1))
-par(mar = c(2, 1.5, 0.5, 1.5), oma = c(1.5, 4, 3, 4))
+par(mar = c(2, 1.5, 0.5, 1.5), 
+    oma = c(3, 4, 3, 4))
 
 # Plot each NMDS result
 plot_order <- c("birdnet_09_TD_q0", "birdnet_09_TD_q1", "birdnet_09_TD_q2", "birdnet_09_FD_q0", "birdnet_09_FD_q1", "birdnet_09_FD_q2", "birdnet_09_PD_q0", "birdnet_09_PD_q1", "birdnet_09_PD_q2")
@@ -143,13 +146,15 @@ for (name in plot_order) {
 }
 
 # Add labels for rows and columns
-mtext("q = 0", side = 3, line = 0.5, outer = TRUE, at = 0.167, cex = 1.2)
-mtext("q = 1", side = 3, line = 0.5, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("q = 2", side = 3, line = 0.5, outer = TRUE, at = 0.833, cex = 1.2)
+mtext("birdNET, Threshold 0.9", side = 3, line = 0.5, outer = TRUE, cex = 1.2)
 
-mtext("Taxonomic Diversity", side = 2, line = 2, outer = TRUE, at = 0.83, cex = 1.2)
-mtext("Functional Diversity", side = 2, line = 2, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("Phylogenetic Diversity", side = 2, line = 2, outer = TRUE, at = 0.17, cex = 1.2)
+mtext("Taxonomic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.83, cex = 1.2)
+mtext("Functional Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("Phylogenetic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.17, cex = 1.2)
+
+mtext("q = 0", side = 1, line = 1.5, outer = TRUE, at = 0.167, cex = 1.2)
+mtext("q = 1", side = 1, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("q = 2", side = 1, line = 1.5, outer = TRUE, at = 0.833, cex = 1.2)
 
 dev.off()
 

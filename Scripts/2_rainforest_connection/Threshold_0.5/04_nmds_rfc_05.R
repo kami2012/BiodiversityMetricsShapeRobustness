@@ -2,7 +2,8 @@ rm(list=ls())
 
 library(vegan)
 
-
+# Working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
 
 ## ================================================================================================ ##
 ## Compute and plot non-metric multidimensional scaling (nmds)
@@ -59,6 +60,12 @@ for (name in names(dissimilarity_matrices)) {
   
   set.seed(1)
   nmds <- metaMDS(dissimilarity_matrices[[name]], k = 2, maxit = 999, trymax = 100)
+  
+  if (!(name %in% c("rfc_05_TD_q0", "rfc_05_FD_q1"))) {
+    # Flip axes to standardize layout
+    nmds$points[, 1] <- -nmds$points[, 1]
+  }
+    
   nmds_results[[name]] <- nmds
   
   # Save axis scores to the categories dataframe
@@ -92,6 +99,15 @@ nmds_results <- readRDS("Data/2_rainforest_connection/Threshold_0.5/betadiv/nmds
 # Load categories
 categories <- read.csv("Data/2_rainforest_connection/Threshold_0.5/betadiv/categories_nmds1.csv")
 
+# Define the desired category order
+desired_order <- c("A_C", "A_P", "A_Old",
+                   "F_C", "F_P", 
+                   "F_C_RegI", "F_P_RegI", 
+                   "F_C_RegII", "F_P_RegII", 
+                   "F_Old")
+
+# Ensure Label is a factor with the correct order
+categories$Label <- factor(categories$Label, levels = desired_order)
 
 # Manual color mapping
 color_mapping <- c(
@@ -107,22 +123,21 @@ color_mapping <- c(
   "F_Old" = "darkgreen"
 )
 
-# Helper function to plot NMDS, add hulls and spiders
+# Helper function to plot NMDS, add hulls and spiders in consistent order
 plot_nmds <- function(nmds, name) {
   ordiplot(nmds, display = "sites", type = "n")
   
   # Plot points with their respective colors
   points(nmds, display = "sites", col = categories$Color, pch = 19, cex = 0.8)
   
-  # Add hulls for each group with correct color mapping
-  unique_groups <- unique(categories$Label)
-  for (group in unique_groups) {
+  # Add hulls for each group in the fixed order
+  for (group in levels(categories$Label)) {
     ordihull(nmds, groups = categories$Label, display = "sites", 
              show.groups = group, draw = "polygon", col = color_mapping[group], alpha = 0.5)
   }
   
-  # Add spiders for each group with correct color mapping
-  for (group in unique_groups) {
+  # Add spiders for each group in the fixed order
+  for (group in levels(categories$Label)) {
     ordispider(nmds, groups = categories$Label, display = "sites", 
                show.groups = group, col = color_mapping[group], label = TRUE)
   }
@@ -134,25 +149,29 @@ layout(matrix(c(1, 2, 3,
                 4, 5, 6, 
                 7, 8, 9), ncol = 3, byrow = TRUE), 
        widths = c(1, 1, 1), heights = c(1, 1, 1))
-par(mar = c(2, 1.5, 0.5, 1.5), oma = c(1.5, 4, 3, 4))
+par(mar = c(2, 1.5, 0.5, 1.5), 
+    oma = c(3, 4, 3, 4))
 
-# Plot each NMDS result
-plot_order <- c("rfc_05_TD_q0", "rfc_05_TD_q1", "rfc_05_TD_q2", "rfc_05_FD_q0", "rfc_05_FD_q1", "rfc_05_FD_q2", "rfc_05_PD_q0", "rfc_05_PD_q1", "rfc_05_PD_q2")
+# Plot each NMDS result in defined order
+plot_order <- c("rfc_05_TD_q0", "rfc_05_TD_q1", "rfc_05_TD_q2", 
+                "rfc_05_FD_q0", "rfc_05_FD_q1", "rfc_05_FD_q2", 
+                "rfc_05_PD_q0", "rfc_05_PD_q1", "rfc_05_PD_q2")
 for (name in plot_order) {
   plot_nmds(nmds_results[[name]], name)
 }
 
 # Add labels for rows and columns
-mtext("q = 0", side = 3, line = 0.5, outer = TRUE, at = 0.167, cex = 1.2)
-mtext("q = 1", side = 3, line = 0.5, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("q = 2", side = 3, line = 0.5, outer = TRUE, at = 0.833, cex = 1.2)
+mtext("Rainforest Connection, Threshold 0.5", side = 3, line = 0.5, outer = TRUE, cex = 1.2)
 
-mtext("Taxonomic Diversity", side = 2, line = 2, outer = TRUE, at = 0.83, cex = 1.2)
-mtext("Functional Diversity", side = 2, line = 2, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("Phylogenetic Diversity", side = 2, line = 2, outer = TRUE, at = 0.17, cex = 1.2)
+mtext("Taxonomic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.83, cex = 1.2)
+mtext("Functional Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("Phylogenetic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.17, cex = 1.2)
+
+mtext("q = 0", side = 1, line = 1.5, outer = TRUE, at = 0.167, cex = 1.2)
+mtext("q = 1", side = 1, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("q = 2", side = 1, line = 1.5, outer = TRUE, at = 0.833, cex = 1.2)
 
 dev.off()
-
 
 
 

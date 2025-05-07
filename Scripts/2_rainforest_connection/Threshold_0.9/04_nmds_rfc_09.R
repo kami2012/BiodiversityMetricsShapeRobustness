@@ -2,7 +2,8 @@ rm(list=ls())
 
 library(vegan)
 
-
+# Working directory
+setwd("E:/Manuscripts/2_KI_ecuador")
 
 ## ================================================================================================ ##
 ## Compute and plot non-metric multidimensional scaling (nmds)
@@ -59,6 +60,12 @@ for (name in names(dissimilarity_matrices)) {
   
   set.seed(1)
   nmds <- metaMDS(dissimilarity_matrices[[name]], k = 2, maxit = 999, trymax = 100)
+  
+  if (!(name %in% c("rfc_09_FD_q1", "rfc_09_PD_q1"))) {
+    # Flip axes to standardize layout
+    nmds$points[, 1] <- -nmds$points[, 1]
+  }
+  
   nmds_results[[name]] <- nmds
   
   # Save axis scores to the categories dataframe
@@ -134,7 +141,8 @@ layout(matrix(c(1, 2, 3,
                 4, 5, 6, 
                 7, 8, 9), ncol = 3, byrow = TRUE), 
        widths = c(1, 1, 1), heights = c(1, 1, 1))
-par(mar = c(2, 1.5, 0.5, 1.5), oma = c(1.5, 4, 3, 4))
+par(mar = c(2, 1.5, 0.5, 1.5), 
+    oma = c(3, 4, 3, 4))
 
 # Plot each NMDS result
 plot_order <- c("rfc_09_TD_q0", "rfc_09_TD_q1", "rfc_09_TD_q2", "rfc_09_FD_q0", "rfc_09_FD_q1", "rfc_09_FD_q2", "rfc_09_PD_q0", "rfc_09_PD_q1", "rfc_09_PD_q2")
@@ -143,13 +151,15 @@ for (name in plot_order) {
 }
 
 # Add labels for rows and columns
-mtext("q = 0", side = 3, line = 0.5, outer = TRUE, at = 0.167, cex = 1.2)
-mtext("q = 1", side = 3, line = 0.5, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("q = 2", side = 3, line = 0.5, outer = TRUE, at = 0.833, cex = 1.2)
+mtext("Rainforest Connection, Threshold 0.9", side = 3, line = 0.5, outer = TRUE, cex = 1.2)
 
-mtext("Taxonomic Diversity", side = 2, line = 2, outer = TRUE, at = 0.83, cex = 1.2)
-mtext("Functional Diversity", side = 2, line = 2, outer = TRUE, at = 0.5, cex = 1.2)
-mtext("Phylogenetic Diversity", side = 2, line = 2, outer = TRUE, at = 0.17, cex = 1.2)
+mtext("Taxonomic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.83, cex = 1.2)
+mtext("Functional Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("Phylogenetic Diversity", side = 2, line = 1.5, outer = TRUE, at = 0.17, cex = 1.2)
+
+mtext("q = 0", side = 1, line = 1.5, outer = TRUE, at = 0.167, cex = 1.2)
+mtext("q = 1", side = 1, line = 1.5, outer = TRUE, at = 0.5, cex = 1.2)
+mtext("q = 2", side = 1, line = 1.5, outer = TRUE, at = 0.833, cex = 1.2)
 
 dev.off()
 
