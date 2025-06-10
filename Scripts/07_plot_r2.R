@@ -4,6 +4,8 @@ Sys.setenv(LANG = "en")
 # Working directory
 setwd("E:/Manuscripts/2_KI_ecuador")
 
+library(scales)
+
 ## ============================================================================ ##
 ## Compare and plot R^2 (correlation between expert annotations and AI detections)
 
@@ -29,60 +31,65 @@ model_cols <- c(
 
 
 # Open plotting device
-png("Plots/r2.png", width = 230, height = 160, units = "mm", res = 1000)
+png("Plots/r2.png", width = 230, height = 180, units = "mm", res = 1000)
 
 # Set layout and margins
 par(mfrow = c(1, 3), 
     mar = c(1, 1, 2, 1), # inner margins: bottom, left, top, right
-    oma = c(4, 5, 4, 0))  # oma = outer margins
-
-# Colors
-threshold_cols <- c("0.5" = "black", "0.9" = adjustcolor("black", alpha.f = 0.5))
+    oma = c(15, 5, 2, 0))  # oma = outer margins
 
 # Shapes
-q_shapes <- c("0" = 1, "1" = 10, "2" = 16)  # circle, triangle, filled circle
+threshold05_shapes <- c("0" = 1, "1" = 10, "2" = 16)  # circle, triangle, filled circle
+threshold09_shapes <- c("0" = 0, "1" = 7, "2" = 15)  # circle, triangle, filled rectangular
 
-# Loop through diversity types
+x_labels <- c("BirdNET_0.5 (334 birds)", "BirdNET_0.9 (240 birds)", 
+              "BirdNET_retrained_0.5 (138 birds)", "BirdNET_retrained_0.9 (127 birds)", 
+              "RFCx_0.5 (75 birds)", "RFCx_0.9 (75 birds)")
+x_positions <- 1:6
+
 for (div in unique(r2_results$Diversity)) {
   
   subset_data <- r2_results[r2_results$Diversity == div, ]
   
-  plot(NA, xlim = c(0.5, 3.5), ylim = c(0, 1), 
-       xaxt = "n", yaxt = ifelse(div == "TD", "s", "n"),  # only left panel shows y-axis
+  plot(NA, xlim = c(0.5, 6.5), ylim = c(0, 1), 
+       xaxt = "n", yaxt = ifelse(div == "TD", "s", "n"),
        xlab = "", ylab = "", main = full_names[div], cex.main = 1.5)
   
-  axis(1, at = 1:3, labels = c("BirdNET", "BirdNET_retrained", "RFC"))
+  abline(h = c(0, 0.2, 0.4, 0.6, 0.8, 1), col = alpha("black", 0.5), lty=3, lwd=1)
   
-  if (div == "TD") axis(2)  # show y-axis only for the first plot
+  axis(1, at = x_positions, labels = x_labels, las = 2)
   
-  # Plot points (your existing plotting logic here...)
+  if (div == "TD") axis(2)
+  
   for (i in 1:nrow(subset_data)) {
     row <- subset_data[i, ]
-    x_pos <- ifelse(row$model == "BirdNET", 1,
-                    ifelse(row$model == "BirdNET_retrained", 2, 3))
-    threshold <- as.character(row$Threshold)
-    fill_col <- model_cols[row$model]
-    if (threshold == "0.9") {
-      fill_col <- adjustcolor(fill_col, alpha.f = 0.5)
+    model_index <- match(row$Model, c("BirdNET", "BirdNET_retrained", "RFC"))
+    threshold_index <- match(as.character(row$Threshold), c("0.5", "0.9"))
+    x_pos <- (model_index - 1) * 2 + threshold_index
+    fill_col <- model_cols[row$Model]
+    if (as.character(row$Threshold) == "0.5") {
+      shape <- threshold05_shapes[as.character(row$q)]
+    } else {
+      shape <- threshold09_shapes[as.character(row$q)]
     }
-    shape <- q_shapes[as.character(row$q)]
     points(x = x_pos, y = row$R2, col = fill_col, pch = shape, cex = 2.0)
   }
   
-  # Add legend in only one panel (e.g. FD)
-  if (div == "FD") {
+  if (div == "TD") {
     legend("bottomleft", 
-           legend = c("q = 0", "q = 1", "q = 2"),
-           pch = c(1, 10, 16), bty = "n", pt.cex = 1)
-    legend("topleft", 
-           legend = c("Threshold 0.5", "Threshold 0.9"),
-           col = threshold_cols, 
-           pch = 16, bty = "n", pt.cex = 1)
+           legend = c("Threshold 0.5:", "q = 0", "q = 1", "q = 2", 
+                      "",  # spacer
+                      "Threshold 0.9:", "q = 0", "q = 1", "q = 2"),
+           pch = c(NA, threshold05_shapes, NA, NA, threshold09_shapes), 
+           bty = "n", pt.cex = 1,
+           text.font = c(2, 1, 1, 1, 1, 2, 1, 1, 1), # Bold for titles, normal for others
+           bg = "white")  
   }
 }
 
 # Global axis labels (only once)
 mtext(expression(R^2), side = 2, outer = TRUE, line = 2.5, cex = 1.2)
-mtext("Model", side = 1, outer = TRUE, line = 2.5, cex = 1.2)
 
 dev.off()
+
+

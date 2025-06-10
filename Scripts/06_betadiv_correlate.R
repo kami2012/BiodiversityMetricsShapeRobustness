@@ -131,8 +131,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(birdnet_q, exp_q, 
-           xlab = "BirdNET [334 species]", 
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(birdnet_col, alpha.f = 0.4))
       abline(lm_birdnet, col = birdnet_col, lwd = 2)
@@ -158,8 +156,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(birdnetRe_q, exp_q, 
-           xlab = "BirdNET_retrained [138 species]", 
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
       abline(lm_birdnetRe, col = birdnetRe_col, lwd = 2)
@@ -186,8 +182,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(rfc_q, exp_q, 
-           xlab = "RFC [75 species]",
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(rfc_col, alpha.f = 0.4))
       abline(lm_rfc, col = rfc_col, lwd = 2)
@@ -207,10 +201,10 @@ for (i in seq_along(divTypes)) {
     # Bottom
     mtext("BirdNET, 334 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
     mtext("BirdNET_retrained, 138 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFC, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("RFCx, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
     
     # Left
-    mtext("SpeciesRichness [experts, 334 birds]", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts, 334 birds", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
     
     # Right 
     mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
@@ -219,7 +213,7 @@ for (i in seq_along(divTypes)) {
     
     dev.off()
     
-    col_start <- col_start + cols_per_iter  # Increment col_start by the number of columns you iterated over
+    col_start <- col_start + cols_per_iter  # Increment col_start by the number of columns iterated over
     i = i + 1
   }
 }
@@ -289,8 +283,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(birdnet_q, exp_q, 
-           xlab = "BirdNET [240 species]", 
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(birdnet_col, alpha.f = 0.4))
       abline(lm_birdnet, col = birdnet_col, lwd = 2)
@@ -316,8 +308,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(birdnetRe_q, exp_q, 
-           xlab = "BirdNET_retrained [127 species]", 
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
       abline(lm_birdnetRe, col = birdnetRe_col, lwd = 2)
@@ -344,8 +334,6 @@ for (i in seq_along(divTypes)) {
       ))
       
       plot(rfc_q, exp_q, 
-           xlab = "RFC [75 species]",
-           ylab = "experts [334 species]", 
            pch = 1,
            col = adjustcolor(rfc_col, alpha.f = 0.4))
       abline(lm_rfc, col = rfc_col, lwd = 2)
@@ -365,10 +353,10 @@ for (i in seq_along(divTypes)) {
     # Bottom
     mtext("BirdNET, 240 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
     mtext("BirdNET_retrained, 127 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFC, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("RFCx, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
     
     # Left
-    mtext("SpeciesRichness [experts, 334 birds]", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts, 334 birds", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
     
     # Right 
     mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
