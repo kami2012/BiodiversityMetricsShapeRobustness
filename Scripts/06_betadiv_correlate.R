@@ -370,7 +370,7 @@ for (i in seq_along(divTypes)) {
   }
 }
 
-write.csv(r2_results, "Data/R2.csv", row.names = FALSE)
+write.csv(r2_results, "Data/R2_beta.csv", row.names = FALSE)
 
 
 

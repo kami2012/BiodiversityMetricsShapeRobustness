@@ -29,16 +29,31 @@ load("Data/3_birdNET/Threshold_0.5/alphadiv/com_fd_inci.RData")
 load(file = "Data/3_birdNET/Threshold_0.5/trait_matrix.rda")
 
 
-#-----------------------------------
-## Compute Sampling Coverage (SC) ##
-#-----------------------------------
+#--------------------------------------------
+## Compute and plot Sampling Coverage (SC) ##
+#--------------------------------------------
 
 # Use function DataInfo3D in the package "iNEXT.3D" to compute the sampling coverage (SC) 
 info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 # Take the median of the extrapolated Sampling Coverages (2T) as Sampling Coverage (SC)
 SC <- median(info$`SC(2T)`) # 0.9830596
 
+# Histogram of the extrapolated Sampling Coverages (2T)
+png("Plots/3_birdNET/Threshold_0.5/histogram_sc.png")
 
+hist(info[1:85, "SC(2T)"], 
+     main = "Extrapolated Sampling Coverages (SC(2T)) of the 85 plots", 
+     xlab = "SC(2T)", 
+     col = "lightblue", 
+     border = "black")
+
+# Line for the chosen Sampling Coverage (SC)
+abline(v = SC, col = "blue", lwd = 2, lty = 2)
+
+# Label the SC line
+text(x = SC, y = par("usr")[4] * 0.8, labels = "median = SC", col = "blue", pos = 4)
+
+dev.off()
 
 
 #-----------------------------------------------------------------

@@ -143,6 +143,14 @@ write.csv(alphadiv, "Data/alphadiv.csv", row.names = FALSE)
 ## Plot Alpha-Diversity (Treshold 0.5)
 #-------------------------------------
 
+# Save R^2
+r2_results <- data.frame(Model = character(),
+                         Threshold = numeric(),
+                         Diversity = character(),
+                         q = numeric(),
+                         R2 = numeric(),
+                         stringsAsFactors = FALSE)
+
 divTypes <- c("TD", "PD", "FD") 
 titles <- c("Taxonomic Alpha Diversity (Threshold 0.5)", "Phylogenetic Alpha Diversity (Threshold 0.5)", "Functional Alpha Diversity (Threshold 0.5)") 
 
@@ -178,6 +186,14 @@ for (i in seq_along(divTypes)) {
     # Experts vs. BirdNET 
     lm_birdnet <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[5]])
     r2_birdnet <- summary(lm_birdnet)$r.squared
+    
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "BirdNET",
+      Threshold = 0.5,
+      Diversity = divTypes[i],
+      q = q,  
+      R2 = r2_birdnet
+    ))
   
     plot(df_subset_div_q[[5]], df_subset_div_q[[3]], 
         pch = 1,
@@ -196,6 +212,14 @@ for (i in seq_along(divTypes)) {
     lm_birdnetRe <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[6]])
     r2_birdnetRe <- summary(lm_birdnetRe)$r.squared
     
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "BirdNET_retrained",
+      Threshold = 0.5,
+      Diversity = divTypes[i],
+      q = q,
+      R2 = r2_birdnetRe
+    ))
+    
     plot(df_subset_div_q[[6]], df_subset_div_q[[3]], 
          pch = 1,
          col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
@@ -212,6 +236,15 @@ for (i in seq_along(divTypes)) {
     # Experts vs. RFC 
     lm_rfc <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[4]])
     r2_rfc <- summary(lm_rfc)$r.squared
+    
+    # Add R² for RFC
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "RFC",
+      Threshold = 0.5,
+      Diversity = divTypes[i],
+      q = q,
+      R2 = r2_rfc
+    ))
   
     plot(df_subset_div_q[[4]], df_subset_div_q[[3]],  
        pch = 1,
@@ -288,6 +321,14 @@ for (i in seq_along(divTypes)) {
     lm_birdnet <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[5]])
     r2_birdnet <- summary(lm_birdnet)$r.squared
     
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "BirdNET",
+      Threshold = 0.9,
+      Diversity = divTypes[i],
+      q = q,  
+      R2 = r2_birdnet
+    ))
+    
     plot(df_subset_div_q[[5]], df_subset_div_q[[3]],
          pch = 1,
          col = adjustcolor(birdnet_col, alpha.f = 0.4))
@@ -305,6 +346,14 @@ for (i in seq_along(divTypes)) {
     lm_birdnetRe <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[6]])
     r2_birdnetRe <- summary(lm_birdnetRe)$r.squared
     
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "BirdNET_retrained",
+      Threshold = 0.9,
+      Diversity = divTypes[i],
+      q = q,
+      R2 = r2_birdnetRe
+    ))
+    
     plot(df_subset_div_q[[6]], df_subset_div_q[[3]], 
          pch = 1,
          col = adjustcolor(birdnetRe_col, alpha.f = 0.4))
@@ -321,6 +370,15 @@ for (i in seq_along(divTypes)) {
     # Experts vs. RFC 
     lm_rfc <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[4]])
     r2_rfc <- summary(lm_rfc)$r.squared
+    
+    # Add R² for RFC
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "RFC",
+      Threshold = 0.9,
+      Diversity = divTypes[i],
+      q = q,
+      R2 = r2_rfc
+    ))
     
     plot(df_subset_div_q[[4]], df_subset_div_q[[3]], 
          pch = 1,
@@ -356,6 +414,7 @@ for (i in seq_along(divTypes)) {
   
 }
 
+write.csv(r2_results, "Data/R2_alpha.csv", row.names = FALSE)
 
 
 

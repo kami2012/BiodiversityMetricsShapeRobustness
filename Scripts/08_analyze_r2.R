@@ -8,6 +8,7 @@ library(betareg)
 library(car)
 library(glmnet)
 library(emmeans)
+library(knitr)
 
 ## ============================================================================================================ ##
 ## Analzye R^2
@@ -33,15 +34,35 @@ r2_results$Model_Scope <- factor(r2_results$Model_Scope, levels = c("global", "t
 
 
 # Fit beta regression model (Model Scope)
-model_beta_scope <- betareg(R2 ~ Threshold + Model_Scope + Diversity + q + Detected_Classes, data = r2_results)
-summary(model_beta_scope)
+model_beta_scope <- betareg(R2 ~ Threshold + Model_Scope + Diversity + q + Species_identified, data = r2_results)
 
 
-
-
+model_sum <- summary(model_beta_scope)
 
 # Calculate VIF
 vif(model_beta_scope)
+
+
+# Extract coefficients table for the mean model
+coef_table <- as.data.frame(model_sum$coefficients$mean)
+
+# Rename columns for clarity
+colnames(coef_table) <- c("Estimate", "Std.Error", "z value", "Pr(>|z|)")
+
+# Add significance stars based on p-values
+coef_table$Significance <- cut(coef_table$`Pr(>|z|)`, breaks = c(-Inf, 0.001, 0.01, 0.05, Inf), 
+                               labels = c("***", "**", "*", ""), right = TRUE)
+
+# Add predictor names as a column
+coef_table$Predictor <- rownames(coef_table)
+rownames(coef_table) <- NULL
+
+# Reorder columns
+coef_table <- coef_table[, c("Predictor", "Estimate", "Std.Error", "z value", "Pr(>|z|)", "Significance")]
+
+# Print table as markdown
+kable(coef_table, digits = c(NA, 3, 3, 3, 5))
+
 
 
 

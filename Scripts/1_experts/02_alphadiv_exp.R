@@ -39,7 +39,7 @@ info <- DataInfo3D(com_td_inci, diversity = 'TD', datatype = "incidence_raw")
 SC <- median(info$`SC(2T)`) # 0.912999068666879
 
 # Histogram of the extrapolated Sampling Coverages (2T)
-png("Plots/histogram_sc.png")
+png("Plots/1_experts/histogram_sc.png")
 
 hist(info[1:85, "SC(2T)"], 
      main = "Extrapolated Sampling Coverages (SC(2T)) of the 85 plots", 

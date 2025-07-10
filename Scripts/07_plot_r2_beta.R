@@ -14,12 +14,12 @@ library(scales)
 ## Load data ##
 #--------------
 
-r2_results <- read.csv("Data/R2.csv", row.names = NULL)
+r2_results <- read.csv("Data/R2_beta.csv", row.names = NULL)
 
 full_names <- c(
-  TD = "Taxonomic Diversity",
-  PD = "Phylogenetic Diversity",
-  FD = "Functional Diversity"
+  TD = "Taxonomic Beta Diversity",
+  PD = "Phylogenetic Beta Diversity",
+  FD = "Functional Beta Diversity"
 )
 
 # Fill colors for models
@@ -31,12 +31,12 @@ model_cols <- c(
 
 
 # Open plotting device
-png("Plots/r2.png", width = 230, height = 180, units = "mm", res = 1000)
+png("Plots/r2_beta.png", width = 230, height = 150, units = "mm", res = 1000)
 
 # Set layout and margins
 par(mfrow = c(1, 3), 
-    mar = c(1, 1, 2, 1), # inner margins: bottom, left, top, right
-    oma = c(15, 5, 2, 0))  # oma = outer margins
+    mar = c(16, 2.5, 2, 1), # inner margins: bottom, left, top, right
+    oma = c(1, 5, 2, 0))  # oma = outer margins
 
 # Shapes
 threshold05_shapes <- c("0" = 1, "1" = 10, "2" = 16)  # circle, triangle, filled circle
@@ -47,7 +47,7 @@ x_labels <- c("BirdNET_0.5 (334 birds)", "BirdNET_0.9 (240 birds)",
               "RFCx_0.5 (75 birds)", "RFCx_0.9 (75 birds)")
 x_positions <- 1:6
 
-for (div in unique(r2_results$Diversity)) {
+for (div in c("TD", "FD", "PD")) {
   
   subset_data <- r2_results[r2_results$Diversity == div, ]
   
@@ -57,7 +57,14 @@ for (div in unique(r2_results$Diversity)) {
   
   abline(h = c(0, 0.2, 0.4, 0.6, 0.8, 1), col = alpha("black", 0.5), lty=3, lwd=1)
   
-  axis(1, at = x_positions, labels = x_labels, las = 2)
+  #axis(1, at = x_positions, labels = x_labels, las = 2)
+  # Suppress default x-axis labels
+  axis(1, at = x_positions, labels = FALSE)
+  
+  # Add rotated labels
+  text(x = x_positions, y = par("usr")[3] - 0.03,  # Adjust y as needed for your plot
+       labels = x_labels, srt = 69, adj = 1, xpd = TRUE, cex = 1.2)
+  
   
   if (div == "TD") axis(2)
   
@@ -76,12 +83,14 @@ for (div in unique(r2_results$Diversity)) {
   }
   
   if (div == "TD") {
-    legend("bottomleft", 
+    legend(x = 0.26, y= 0.54, 
            legend = c("Threshold 0.5:", "q = 0", "q = 1", "q = 2", 
                       "",  # spacer
                       "Threshold 0.9:", "q = 0", "q = 1", "q = 2"),
            pch = c(NA, threshold05_shapes, NA, NA, threshold09_shapes), 
-           bty = "n", pt.cex = 1,
+           bty = "o", 
+           pt.cex = 1.3, # point size in legend
+           cex = 1.3,    # text size in legend
            text.font = c(2, 1, 1, 1, 1, 2, 1, 1, 1), # Bold for titles, normal for others
            bg = "white")  
   }

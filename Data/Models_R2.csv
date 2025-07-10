@@ -1,4 +1,4 @@
-Model;Threshold;Diversity;q;R2;Trained_Classes;Effective_Classes;Detected_Classes
+Model;Threshold;Diversity;q;R2;Trained_Classes;Effective_Classes;Species_identified
 BirdNET;0.5;TD;0;0.8317108009555;6522;448;334
 BirdNET;0.5;TD;1;0.918546743035351;6522;448;334
 BirdNET;0.5;TD;2;0.888073699493688;6522;448;334
