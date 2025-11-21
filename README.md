@@ -5,7 +5,7 @@ This repository contains the data and scripts required to reproduce the methodol
 ## Manuscript Summary
 We propose a robust **4-stage AI-driven workflow** for scalable and reliable biodiversity monitoring:
 1. **PAM (Passive Acoustic Monitoring):** Collection of long-term audio data.
-2. **Species Identification:** Automatic species classification using the out-of-the-box BirdNET V2.4 model; expert annotations serve as reference data (ground truth).
+2. **Species Identification:** Convolutional neural network (CNN)-based species classification using the out-of-the-box BirdNET V2.4 model; expert annotations serve as reference data (ground truth).
 3. **Calculation of Multidimensional Diversity Metrics:** Estimation of (alpha and) beta diversity across three dimensions: taxonomic, functional, and phylogenetic, using Hill numbers.
 4. **Performance Benchmarking and Validation:** Quantifying the reliability of the AI-derived metrics and informing the selection of optimal model- and metric-specific parameters
 
