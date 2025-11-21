@@ -1,9 +1,6 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
-# Working directory
-setwd("E:/Manuscripts/2_KI_ecuador")
-
 ## ============================================================================================================ ##
 ## Test Correlation of Beta-Diversity (TD, PD, FD; q = (0, 1, 2)) between expert annotations and AI detections
 
@@ -101,7 +98,7 @@ for (i in seq_along(divTypes)) {
            heights = rep(1, 3))
     
     par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
-        oma = c(4, 4, 3, 3))    # outer margins for shared axes and title
+        oma = c(5, 5, 3, 3))    # outer margins for shared axes and title
     par(bg = "white")
     
     # Define colors for consistency
@@ -196,20 +193,26 @@ for (i in seq_along(divTypes)) {
     }
     
     # Top title
-    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
+    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
     
     # Bottom
-    mtext("BirdNET, 334 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
-    mtext("BirdNET_retrained, 138 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFCx, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("BirdNET, 334 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
+    mtext("BirdNET_retrained, 138 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+    
+    # Bottom axis label (shared)
+    mtext("NMDS1", side = 1, outer = TRUE, line = 1, cex = 0.8)
     
     # Left
-    mtext("Experts, 334 birds", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    
+    # Left axis label (shared)
+    mtext("NMDS1", side = 2, outer = TRUE, line = 1, cex = 0.8)
     
     # Right 
-    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
-    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1.4, font = 2)
-    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1.4, font = 2)
+    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1, font = 1)
     
     dev.off()
     
@@ -253,7 +256,7 @@ for (i in seq_along(divTypes)) {
            heights = rep(1, 3))
     
     par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
-        oma = c(4, 4, 3, 3))    # outer margins for shared axes and title
+        oma = c(5, 5, 3, 3))    # outer margins for shared axes and title
     par(bg = "white")
     
     # Define colors for consistency
@@ -348,20 +351,26 @@ for (i in seq_along(divTypes)) {
     }
     
     # Top title
-    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 2)
+    mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
     
     # Bottom
-    mtext("BirdNET, 240 birds", side = 1, line = 2, outer = TRUE, at = 0.17, cex = 1, font = 1)
-    mtext("BirdNET_retrained, 127 birds", side = 1, line = 2, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFCx, 75 birds", side = 1, line = 2, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("BirdNET, 240 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
+    mtext("BirdNET_retrained, 127 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+    
+    # Bottom axis label (shared)
+    mtext("NMDS1", side = 1, outer = TRUE, line = 1, cex = 0.8)
     
     # Left
-    mtext("Experts, 334 birds", side = 2, line = 2, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    
+    # Left axis label (shared)
+    mtext("NMDS1", side = 2, outer = TRUE, line = 1, cex = 0.8)
     
     # Right 
-    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1.4, font = 2)
-    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1.4, font = 2)
-    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1.4, font = 2)
+    mtext("q = 0", side = 4, line = 1, outer = TRUE, at = 0.83, cex = 1, font = 1)
+    mtext("q = 1", side = 4, line = 1, outer = TRUE, at = 0.5, cex = 1, font = 1)
+    mtext("q = 2", side = 4, line = 1, outer = TRUE, at = 0.17, cex = 1, font = 1)
     
     dev.off()
     

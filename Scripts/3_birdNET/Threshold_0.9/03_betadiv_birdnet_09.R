@@ -5,14 +5,9 @@ library(iNEXT.3D)
 library(iNEXT.beta3D)
 library(snowfall)
 
-# Working directory
-#setwd("E:/Manuscripts/2_KI_ecuador")
-setwd("/data/42-julia-hpc-bio-zoo3/sok73hu/2_KI_ecuador/")
-
 # DivPair Demo by Joerg and Anne
 # updated by Oliver, 15.04.2024
 source("Scripts/DivPairCoverage_V2.R")
-
 
 
 ## ==============================================================##

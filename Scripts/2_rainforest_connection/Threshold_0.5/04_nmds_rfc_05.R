@@ -2,9 +2,6 @@ rm(list=ls())
 
 library(vegan)
 
-# Working directory
-setwd("E:/Manuscripts/2_KI_ecuador")
-
 ## ================================================================================================ ##
 ## Compute and plot non-metric multidimensional scaling (nmds)
 

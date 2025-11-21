@@ -1,8 +1,6 @@
 rm(list=ls(all=TRUE))
 Sys.setenv(LANG = "en")
 
-# Working directory
-setwd("E:/Manuscripts/2_KI_ecuador")
 
 library(scales)
 
@@ -14,12 +12,12 @@ library(scales)
 ## Load data ##
 #--------------
 
-r2_results <- read.csv("Data/R2_beta.csv", row.names = NULL)
+r2_results <- read.csv("Data/R2_alpha.csv", row.names = NULL)
 
 full_names <- c(
-  TD = "Taxonomic Beta Diversity",
-  PD = "Phylogenetic Beta Diversity",
-  FD = "Functional Beta Diversity"
+  TD = "Taxonomic Alpha Diversity",
+  PD = "Phylogenetic Alpha Diversity",
+  FD = "Functional Alpha Diversity"
 )
 
 # Fill colors for models
@@ -31,31 +29,31 @@ model_cols <- c(
 
 
 # Open plotting device
-png("Plots/r2_beta.png", width = 230, height = 150, units = "mm", res = 1000)
+png("Plots/r2_alpha.png", width = 230, height = 150, units = "mm", res = 1000)
 
 # Set layout and margins
 par(mfrow = c(1, 3), 
-    mar = c(16, 2.5, 2, 1), # inner margins: bottom, left, top, right
+    mar = c(17.5, 3, 2, 1), # inner margins: bottom, left, top, right
     oma = c(1, 5, 2, 0))  # oma = outer margins
 
 # Shapes
 threshold05_shapes <- c("0" = 1, "1" = 10, "2" = 16)  # circle, triangle, filled circle
 threshold09_shapes <- c("0" = 0, "1" = 7, "2" = 15)  # circle, triangle, filled rectangular
 
-x_labels <- c("BirdNET_0.5 (334 birds)", "BirdNET_0.9 (240 birds)", 
-              "BirdNET_retrained_0.5 (138 birds)", "BirdNET_retrained_0.9 (127 birds)", 
-              "RFCx_0.5 (75 birds)", "RFCx_0.9 (75 birds)")
+x_labels <- c("BirdNET_0.5 (334 species)", "BirdNET_0.9 (240 species)", 
+              "BirdNET_retrained_0.5 (138 species)", "BirdNET_retrained_0.9 (127 species)", 
+              "RFCx_0.5 (75 species)", "RFCx_0.9 (75 species)")
 x_positions <- 1:6
 
 for (div in c("TD", "FD", "PD")) {
   
   subset_data <- r2_results[r2_results$Diversity == div, ]
   
-  plot(NA, xlim = c(0.5, 6.5), ylim = c(0, 1), 
+  plot(NA, xlim = c(0.5, 6.5), ylim = c(0, 0.4), 
        xaxt = "n", yaxt = ifelse(div == "TD", "s", "n"),
        xlab = "", ylab = "", main = full_names[div], cex.main = 1.5)
   
-  abline(h = c(0, 0.2, 0.4, 0.6, 0.8, 1), col = alpha("black", 0.5), lty=3, lwd=1)
+  abline(h = c(0, 0.1, 0.2, 0.3, 0.4), col = alpha("black", 0.5), lty=3, lwd=1)
   
   #axis(1, at = x_positions, labels = x_labels, las = 2)
   # Suppress default x-axis labels
@@ -83,7 +81,7 @@ for (div in c("TD", "FD", "PD")) {
   }
   
   if (div == "TD") {
-    legend(x = 0.26, y= 0.54, 
+    legend(x = 0.26, y= 0.42, 
            legend = c("Threshold 0.5:", "q = 0", "q = 1", "q = 2", 
                       "",  # spacer
                       "Threshold 0.9:", "q = 0", "q = 1", "q = 2"),

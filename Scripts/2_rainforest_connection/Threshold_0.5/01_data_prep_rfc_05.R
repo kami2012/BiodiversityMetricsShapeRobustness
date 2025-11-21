@@ -6,7 +6,6 @@ library(vegan)
 library(dplyr)
 library(readr)
 
-
 ## ================================================================================================ ##
 ## Prepare bird incidence data 
 

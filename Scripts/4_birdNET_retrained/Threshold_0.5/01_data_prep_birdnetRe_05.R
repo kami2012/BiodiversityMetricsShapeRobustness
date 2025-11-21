@@ -6,9 +6,6 @@ library(vegan)
 library(dplyr)
 library(readr)
 
-# Working directory
-setwd("E:/Manuscripts/2_KI_ecuador")
-
 
 ## ================================================================================================ ##
 ## Prepare bird incidence data 

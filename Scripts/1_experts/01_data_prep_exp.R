@@ -5,7 +5,6 @@ library(picante)
 library(vegan)
 library(dplyr)
 
-
 ## ================================================================================================ ##
 ## Prepare bird incidence data 
 

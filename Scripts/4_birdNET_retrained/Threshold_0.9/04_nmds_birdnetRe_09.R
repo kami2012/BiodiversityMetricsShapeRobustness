@@ -1,9 +1,7 @@
 rm(list=ls())
 
 library(vegan)
-
-# Working directory
-setwd("E:/Manuscripts/2_KI_ecuador")
+library(dplyr)
 
 
 ## ================================================================================================ ##
@@ -95,43 +93,69 @@ nmds_results <- readRDS("Data/4_birdNET_retrained/Threshold_0.9/betadiv/nmds_res
 categories <- read.csv("Data/4_birdNET_retrained/Threshold_0.9/betadiv/categories_nmds1.csv")
 
 
+categories_simplified <- categories %>%
+  mutate(Label = case_when(
+    Label %in% c("F_P", "F_C") ~ "F_CP",
+    Label %in% c("A_P", "A_C") ~ "A_CP",
+    Label %in% c("F_P_RegI", "F_C_RegI") ~ "F_RegI",
+    Label %in% c("F_P_RegII", "F_C_RegII") ~ "F_RegII",
+    TRUE ~ Label
+  ))
+
+
 # Manual color mapping
 color_mapping <- c(
-  "A_C" = "orange",
-  "A_P" = "orange",
+  "A_CP" = "orange",
   "A_Old" = "sienna",
-  "F_C" = "yellow",
-  "F_P" = "yellow",
-  "F_C_RegI" = "greenyellow",
-  "F_P_RegI" = "greenyellow",
-  "F_C_RegII" = "chartreuse3",
-  "F_P_RegII" = "chartreuse3",
+  "F_CP" = "yellow",
+  "F_RegI" = "greenyellow",
+  "F_RegII" = "chartreuse3",
   "F_Old" = "darkgreen"
 )
+
+categories_simplified$Color <- color_mapping[categories_simplified$Label]
 
 # Helper function to plot NMDS, add hulls and spiders
 plot_nmds <- function(nmds, name) {
   ordiplot(nmds, display = "sites", type = "n")
   
   # Plot points with their respective colors
-  points(nmds, display = "sites", col = categories$Color, pch = 19, cex = 0.8)
+  points(nmds, display = "sites", col = categories_simplified$Color, pch = 19, cex = 0.8)
   
   # Add hulls for each group with correct color mapping
-  unique_groups <- unique(categories$Label)
+  unique_groups <- unique(categories_simplified$Label)
   for (group in unique_groups) {
-    ordihull(nmds, groups = categories$Label, display = "sites", 
-             show.groups = group, draw = "polygon", col = color_mapping[group], alpha = 0.5)
+    # Get ellipse data (coordinates)
+    el <- ordiellipse(nmds, groups = categories_simplified$Label, display = "sites", 
+                      kind = "sd", show.groups = group, draw = "none")  # don't draw immediately
+    
+    # Extract coordinates of ellipse polygon
+    coords <- el[[group]]$cov
+    center <- el[[group]]$center
+    
+    # Calculate ellipse points (vegan returns center and covariance matrix)
+    # vegan provides function to get ellipse points: vegan:::veganCovEllipse
+    ellipse_points <- vegan:::veganCovEllipse(coords, center = center, scale = sqrt(qchisq(0.95, 2)), npoints = 100)
+    
+    # Draw filled polygon with transparency
+    polygon(ellipse_points, col = adjustcolor(color_mapping[group], alpha.f = 0.3), border = NA)
+    
+    # Optionally draw ellipse border lines
+    lines(ellipse_points, col = color_mapping[group], lwd = 2)
   }
   
-  # Add spiders for each group with correct color mapping
-  for (group in unique_groups) {
-    ordispider(nmds, groups = categories$Label, display = "sites", 
-               show.groups = group, col = color_mapping[group], label = TRUE)
-  }
 }
 
+
+# Add spiders for each group with correct color mapping
+#for (group in unique_groups) {
+#ordispider(nmds, groups = categories$Label, display = "sites", 
+#show.groups = group, col = color_mapping[group], label = TRUE)
+#}
+
+
 # Create the plot layout
-png(filename = "Plots/4_birdNET_retrained/Threshold_0.9/nmds.png", width = 170, height = 200, units = "mm", res = 1000)
+png(filename = "Plots/4_birdNET_retrained/Threshold_0.9/nmds_simplified.png", width = 170, height = 200, units = "mm", res = 1000)
 layout(matrix(c(1, 2, 3, 
                 4, 5, 6, 
                 7, 8, 9), ncol = 3, byrow = TRUE), 
