@@ -3,7 +3,7 @@
 This repository contains the data and scripts required to reproduce the methodology and validation results presented in the manuscript: "Evaluating Convolutional Neural Network Models for Biodiversity Monitoring in Tropical Forests".
 
 ## Manuscript Summary
-We propose a **4-stage AI-driven workflow** for scalable and reliable biodiversity monitoring:
+We propose a robust **4-stage AI-driven workflow** for scalable and reliable biodiversity monitoring:
 1. **PAM (Passive Acoustic Monitoring):** Collection of long-term audio data.
 2. **Species Identification:** Automatic species classification using the out-of-the-box BirdNET V2.4 model; expert annotations serve as reference data (ground truth).
 3. **Calculation of Multidimensional Diversity Metrics:** Estimation of (alpha and) beta diversity across three dimensions: taxonomic, functional, and phylogenetic, using Hill numbers.
