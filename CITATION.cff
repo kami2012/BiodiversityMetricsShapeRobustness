@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Evaluating Convolutional Neural Network Models for Biodiversity Monitoring"
+authors:
+  - family-names: Kümmet
+    given-names: Sonja
+    orcid: https://orcid.org/0000-0002-8954-0200
+date-released: 2025-11-21
+version: 1.0.0
+doi: 
+repository-code: https://github.com/kami2012/EvaluatingAIForBiodiversityMonitoring
+url: https://github.com/kami2012/EvaluatingAIForBiodiversityMonitoring
+license: MIT
+keywords:
+  - biodiversity monitoring
+  - convolutional neural networks (CNNs)
+  - passive acoustic monitoring (PAM)
+  - bird community
+  - restoration ecology
+  - tropical forests
