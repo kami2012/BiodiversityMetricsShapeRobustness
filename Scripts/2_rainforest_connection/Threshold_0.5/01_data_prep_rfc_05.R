@@ -40,10 +40,10 @@ com_pd <- com_td
 
 ## Standardize bird names to match the tree bird names
 # Load mapping
-bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=T, check.names = F,sep=";")
+bird_name_mapping <- read.table("Data/bird_names_mapping.csv", header=T, check.names = F,sep=";")
 
 # Create a named vector for renaming
-rename_vector <- setNames(bird_name_mapping$birdnet_rfc_tree, bird_name_mapping$rfc_birdnet)
+rename_vector <- setNames(bird_name_mapping$classifier_tree, bird_name_mapping$classifier)
 
 # Get current column names
 old_names <- colnames(com_pd)
@@ -56,9 +56,11 @@ new_names <- ifelse(old_names %in% names(rename_vector),
 # Assign new names back to the dataframe
 colnames(com_pd) <- new_names
 
+names(com_pd)[duplicated(names(com_pd))]
+
 
 ## load phylo tree and compare with data_com 
-load("Data/TreeBirds_birdnet_rfc.rda")
+load("Data/TreeBirdsClassifier.rda")
 
 # check which column names in com_pd are not present in the tip labels of the phylogenetic tree tr.
 names(com_pd)[!names(com_pd)%in%tr$tip.label]
@@ -82,14 +84,14 @@ com_fd <- com_td
 
 ##### load bird traits dataframe
 
-traits <- read.csv("Data/birdnet_rfc_TraitsAvonet.csv", sep=";")
+traits <- read.csv("Data/Classifier_TraitsAvonet.csv", sep=";")
 
 ## Standardize bird names to match the avonet trait names
 # Load mapping
-bird_name_mapping <- read.table("Data/birdnet_rfc_birdNamesMapping.csv", header=T, check.names = F,sep=";")
+bird_name_mapping <- read.table("Data/bird_names_mapping.csv", header=T, check.names = F,sep=";")
 
 # Create a named vector for renaming
-rename_vector <- setNames(bird_name_mapping$avonet, bird_name_mapping$rfc_birdnet)
+rename_vector <- setNames(bird_name_mapping$avonet, bird_name_mapping$classifier)
 
 # Get current column names
 old_names <- colnames(com_fd)
@@ -101,6 +103,8 @@ new_names <- ifelse(old_names %in% names(rename_vector),
 
 # Assign new names back to the dataframe
 colnames(com_fd) <- new_names
+
+names(com_fd)[duplicated(names(com_fd))]
 
 
 # check which column names in com_fd are not present in the Species2 column of traits
