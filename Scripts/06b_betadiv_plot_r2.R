@@ -1,102 +1,357 @@
-rm(list=ls(all=TRUE))
+rm(list = ls(all = TRUE))
 Sys.setenv(LANG = "en")
-
 
 library(scales)
 
 ## ============================================================================ ##
-## Compare and plot R^2 (correlation between expert annotations and AI detections)
+## Correspondence between expert-derived and automated alpha-diversity estimates
+## ============================================================================ ##
 
 
 #--------------
 ## Load data ##
 #--------------
 
-r2_results <- read.csv("Data/R2_beta.csv", row.names = NULL)
+r2_results <- read.csv(
+  "Data/R2_beta.csv",
+  row.names = NULL,
+  stringsAsFactors = FALSE
+)
+
+
+#----------------------
+## Plotting settings ##
+#----------------------
 
 full_names <- c(
   TD = "Taxonomic Beta Diversity",
-  PD = "Phylogenetic Beta Diversity",
-  FD = "Functional Beta Diversity"
+  FD = "Functional Beta Diversity",
+  PD = "Phylogenetic Beta Diversity"
 )
 
-# Fill colors for models
+diversity_order <- c("TD", "FD", "PD")
+
 model_cols <- c(
-  "BirdNET" = "#1f78b4",
-  "BirdNET_retrained" = "#6a3d9a",
-  "RFC" = "#33a02c"
+  BirdNET = "#1f78b4",
+  BirdNET_retrained = "#6a3d9a",
+  RFC = "#33a02c",
+  Perch = "#e66101"
+)
+
+# Point shapes represent Hill-number order
+q_shapes <- c(
+  "0" = 1,
+  "1" = 10,
+  "2" = 16
+)
+
+# Four classifiers × two thresholds
+x_positions <- 1:8
+
+threshold_labels <- rep(
+  c("0.5", "0.9"),
+  times = 4
+)
+
+model_positions <- c(
+  1.5,
+  3.5,
+  5.5,
+  7.5
+)
+
+model_labels <- c(
+  "BirdNET",
+  "BirdNET-R",
+  "RFCx",
+  "Perch"
+)
+
+position_lookup <- c(
+  "BirdNET_0.5" = 1,
+  "BirdNET_0.9" = 2,
+  "BirdNET_retrained_0.5" = 3,
+  "BirdNET_retrained_0.9" = 4,
+  "RFC_0.5" = 5,
+  "RFC_0.9" = 6,
+  "Perch_0.5" = 7,
+  "Perch_0.9" = 8
 )
 
 
-# Open plotting device
-png("Plots/r2_beta.png", width = 230, height = 150, units = "mm", res = 1000)
+#----------------
+## Open device ##
+#----------------
 
-# Set layout and margins
-par(mfrow = c(1, 3), 
-    mar = c(17.5, 3, 2, 1), # inner margins: bottom, left, top, right
-    oma = c(1, 5, 2, 0))  # oma = outer margins
+png(
+  filename = "Plots/r2_beta.png",
+  width = 235,
+  height = 140,
+  units = "mm",
+  res = 1000
+)
 
-# Shapes
-threshold05_shapes <- c("0" = 1, "1" = 10, "2" = 16)  # circle, triangle, filled circle
-threshold09_shapes <- c("0" = 0, "1" = 7, "2" = 15)  # circle, triangle, filled rectangular
+# Outer margin:
+# bottom, left, top, right
+par(
+  oma = c(0, 2.7, 0, 0),
+  family = "sans"
+)
 
-x_labels <- c("BirdNET_0.5 (334 species)", "BirdNET_0.9 (240 species)", 
-              "BirdNET_retrained_0.5 (138 species)", "BirdNET_retrained_0.9 (127 species)", 
-              "RFCx_0.5 (75 species)", "RFCx_0.9 (75 species)")
-x_positions <- 1:6
+# Row 1: three panels
+# Row 2: blank spacer
+# Row 3: shared legend
+layout(
+  mat = matrix(
+    c(
+      1, 2, 3,
+      4, 4, 4,
+      5, 5, 5
+    ),
+    nrow = 3,
+    byrow = TRUE
+  ),
+  heights = c(1, 0.07, 0.12)
+)
 
-for (div in c("TD", "FD", "PD")) {
+
+#----------------
+## Plot panels ##
+#----------------
+
+for (panel_index in seq_along(diversity_order)) {
   
-  subset_data <- r2_results[r2_results$Diversity == div, ]
+  div <- diversity_order[panel_index]
   
-  plot(NA, xlim = c(0.5, 6.5), ylim = c(0, 1), 
-       xaxt = "n", yaxt = ifelse(div == "TD", "s", "n"),
-       xlab = "", ylab = "", main = full_names[div], cex.main = 1.5)
+  subset_data <- r2_results[
+    r2_results$Diversity == div,
+    ,
+    drop = FALSE
+  ]
   
-  abline(h = c(0, 0.2, 0.4, 0.6, 0.8, 1), col = alpha("black", 0.5), lty=3, lwd=1)
+  # Identical margins for all panels
+  par(
+    mar = c(6.3, 2.2, 1.7, 0.8),
+    family = "sans"
+  )
   
-  #axis(1, at = x_positions, labels = x_labels, las = 2)
-  # Suppress default x-axis labels
-  axis(1, at = x_positions, labels = FALSE)
+  plot(
+    NA,
+    xlim = c(0.5, 8.5),
+    ylim = c(-0.02,1.02),
+    xaxt = "n",
+    yaxt = "n",
+    xlab = "",
+    ylab = "",
+    main = "",
+    bty = "l"
+  )
   
-  # Add rotated labels
-  text(x = x_positions, y = par("usr")[3] - 0.03,  # Adjust y as needed for your plot
-       labels = x_labels, srt = 69, adj = 1, xpd = TRUE, cex = 1.2)
+  # Panel title, positioned close to plot
+  mtext(
+    text = full_names[div],
+    side = 3,
+    line = 0,
+    cex = 1.25,
+    font = 1
+  )
+  
+  # Horizontal reference lines
+  abline(
+    h = seq(0, 1, by = 0.2),
+    col = alpha("black", 0.25),
+    lty = 3,
+    lwd = 0.8
+  )
+  
+  # Vertical separators between classifier groups
+  abline(
+    v = c(2.5, 4.5, 6.5),
+    col = alpha("black", 0.18),
+    lty = 3,
+    lwd = 0.8
+  )
+  
+  # Y-axis labels only on first panel
+  if (panel_index == 1) {
+    
+    axis(
+      side = 2,
+      at = seq(0, 1, by = 0.2),
+      labels = sprintf(
+        "%.1f",
+        seq(0, 1, by = 0.2)
+      ),
+      las = 1,
+      cex.axis = 0.9,
+      mgp = c(3, 0.55, 0)
+    )
+  }
+  
+  # Threshold labels
+  axis(
+    side = 1,
+    at = x_positions,
+    labels = threshold_labels,
+    tick = TRUE,
+    line = 0,
+    cex.axis = 0.95,
+    mgp = c(3, 0.45, 0)
+  )
+  
+  # Invisible axis positions for classifier groups
+  axis(
+    side = 1,
+    at = model_positions,
+    labels = FALSE,
+    tick = FALSE
+  )
+  
+  # Rotated classifier labels
+  text(
+    x = model_positions,
+    y = par("usr")[3] - 0.1,
+    labels = model_labels,
+    srt = 30,
+    adj = c(0.85, 1),
+    xpd = TRUE,
+    cex = 1.2,
+    font = 1
+  )
   
   
-  if (div == "TD") axis(2)
+  #-------------------------
+  ## Plot available values ##
+  #-------------------------
   
-  for (i in 1:nrow(subset_data)) {
-    row <- subset_data[i, ]
-    model_index <- match(row$Model, c("BirdNET", "BirdNET_retrained", "RFC"))
-    threshold_index <- match(as.character(row$Threshold), c("0.5", "0.9"))
-    x_pos <- (model_index - 1) * 2 + threshold_index
-    fill_col <- model_cols[row$Model]
-    if (as.character(row$Threshold) == "0.5") {
-      shape <- threshold05_shapes[as.character(row$q)]
-    } else {
-      shape <- threshold09_shapes[as.character(row$q)]
+  if (nrow(subset_data) > 0) {
+    
+    for (i in seq_len(nrow(subset_data))) {
+      
+      current_row <- subset_data[i, ]
+      
+      threshold_value <- as.character(
+        current_row$Threshold
+      )
+      
+      q_value <- as.character(
+        current_row$q
+      )
+      
+      model_value <- as.character(
+        current_row$Model
+      )
+      
+      position_key <- paste(
+        model_value,
+        threshold_value,
+        sep = "_"
+      )
+      
+      x_pos <- unname(
+        position_lookup[position_key]
+      )
+      
+      point_col <- unname(
+        model_cols[model_value]
+      )
+      
+      point_shape <- unname(
+        q_shapes[q_value]
+      )
+      
+      if (
+        is.na(x_pos) ||
+        is.na(point_col) ||
+        is.na(point_shape) ||
+        is.na(current_row$R2)
+      ) {
+        next
+      }
+      
+      points(
+        x = x_pos,
+        y = current_row$R2,
+        pch = point_shape,
+        col = point_col,
+        cex = 2.0,
+        lwd = 1.3
+      )
     }
-    points(x = x_pos, y = row$R2, col = fill_col, pch = shape, cex = 2.0)
   }
   
-  if (div == "TD") {
-    legend(x = 0.26, y= 0.57, 
-           legend = c("Threshold 0.5:", "q = 0", "q = 1", "q = 2", 
-                      "",  # spacer
-                      "Threshold 0.9:", "q = 0", "q = 1", "q = 2"),
-           pch = c(NA, threshold05_shapes, NA, NA, threshold09_shapes), 
-           bty = "o", 
-           pt.cex = 1.3, # point size in legend
-           cex = 1.3,    # text size in legend
-           text.font = c(2, 1, 1, 1, 1, 2, 1, 1, 1), # Bold for titles, normal for others
-           bg = "white")  
-  }
+  
+  #-------------------------------------
+  ## Perch 0.9 graphical placeholder ##
+  #-------------------------------------
+  
+  text(
+    x = unname(
+      position_lookup["Perch_0.9"]
+    ),
+    y = 0.50,
+    labels = "No estimate",
+    col = unname(
+      model_cols["Perch"]
+    ),
+    srt = 90,
+    cex = 1.3,
+    font = 1
+  )
 }
 
-# Global axis labels (only once)
-mtext(expression(R^2), side = 2, outer = TRUE, line = 2.5, cex = 1.2)
+
+#------------------------------------
+## Empty spacer above the legend ##
+#------------------------------------
+
+par(
+  mar = c(0, 0, 0, 0),
+  family = "sans"
+)
+
+plot.new()
+
+
+#-----------------
+## Shared legend ##
+#-----------------
+
+par(
+  mar = c(0, 0, 0, 0),
+  family = "sans"
+)
+
+plot.new()
+
+legend(
+  x = "center",
+  legend = c(
+    expression(q == 0),
+    expression(q == 1),
+    expression(q == 2)
+  ),
+  pch = unname(q_shapes),
+  horiz = TRUE,
+  bty = "n",
+  pt.cex = 1.5,
+  cex = 1.3,
+  title = "Hill numbers",
+  xpd = NA
+)
+
+
+#--------------------------------
+## Shared y-axis label outside ##
+#--------------------------------
+
+mtext(
+  expression(R^2),
+  side = 2,
+  outer = TRUE,
+  line = 0.7,
+  at = 0.64,
+  cex = 1.15
+)
 
 dev.off()
-
-

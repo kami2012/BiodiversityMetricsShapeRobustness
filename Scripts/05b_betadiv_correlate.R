@@ -55,6 +55,13 @@ birdNETRe_09_nmds1 <- birdNETRe_09_nmds1[order(birdNETRe_09_nmds1[, 1]), ]
 # Subset columns 9 (nmds axis1) to the end
 birdNETRe_09_nmds1 <- birdNETRe_09_nmds1[, 9:ncol(birdNETRe_09_nmds1)]
 
+# perch
+perch_05_nmds1 <- read.csv("Data/5_perch/Threshold_0.5/betadiv/categories_nmds1.csv")
+# Sort by Plot_ID
+perch_05_nmds1 <- perch_05_nmds1[order(perch_05_nmds1[, 1]), ]
+# Subset columns 9 (nmds axis1) to the end
+perch_05_nmds1 <- perch_05_nmds1[, 9:ncol(perch_05_nmds1)]
+
 
 #-------------------------------------
 ## Plot Beta-Diversity (Treshold 0.5)
@@ -88,13 +95,14 @@ for (i in seq_along(divTypes)) {
     rfc_subset_div <- rfc_05_nmds1[, col_start:col_end]   # Extract columns for RFC
     birdnet_subset_div <- birdNET_05_nmds1[, col_start:col_end]  # Extract columns for BirdNET
     birdnetRe_subset_div <- birdNETRe_05_nmds1[, col_start:col_end]  # Extract columns for BirdNET_retrained
+    perch_subset_div <- perch_05_nmds1[, col_start:col_end]  # Extract columns for BirdNET
     
     png_filename <- paste0("Plots/betadiv/", divTypes[i], "_Threshold0.5", ".png")
-    png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+    png(png_filename, width = 220, height = 200, units = "mm", res = 1000)
     
     # Layout for 3 plots
-    layout(matrix(1:9, ncol = 3, byrow = TRUE),
-           widths = rep(1, 3),
+    layout(matrix(1:12, ncol = 4, byrow = TRUE),
+           widths = rep(1, 4),
            heights = rep(1, 3))
     
     par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
@@ -105,6 +113,7 @@ for (i in seq_along(divTypes)) {
     birdnet_col <- "#1f78b4"
     birdnetRe_col <- "#6a3d9a"
     rfc_col <- "#33a02c"
+    perch_col <- "#e66101"
     
     # Loop through q orders (0, 1, 2) 
     for (j in 1:cols_per_iter) {
@@ -113,6 +122,7 @@ for (i in seq_along(divTypes)) {
       rfc_q <- rfc_subset_div[, j]
       birdnet_q <- birdnet_subset_div[, j]
       birdnetRe_q <- birdnetRe_subset_div[, j]
+      perch_q <- perch_subset_div[, j]
       
       
       # ---------- Experts vs. BirdNET ------------
@@ -190,21 +200,47 @@ for (i in seq_along(divTypes)) {
            labels = paste("R² =", round(r2_rfc, 2)), 
            col = rfc_col, 
            cex = 1.2)
+      
+      # ---------- Experts vs. Perch ------------
+      lm_perch <- lm(exp_q ~ perch_q)
+      r2_perch <- summary(lm_perch)$r.squared
+      
+      r2_results <- rbind(r2_results, data.frame(
+        Model = "Perch",
+        Threshold = 0.5,
+        Diversity = divTypes[i],
+        q = j - 1,  # q values are 0, 1, 2 corresponding to j = 1, 2, 3
+        R2 = r2_perch
+      ))
+      
+      plot(perch_q, exp_q, 
+           pch = 1,
+           col = adjustcolor(perch_col, alpha.f = 0.4))
+      abline(lm_perch, col = perch_col, lwd = 2)
+      
+      # Add R² to the plot
+      usr_coords <- par("usr") 
+      text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22, 
+           y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1,  
+           labels = paste("R² =", round(r2_perch, 2)), 
+           col = perch_col, 
+           cex = 1.2)  
     }
     
     # Top title
     mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
     
     # Bottom
-    mtext("BirdNET, 334 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
-    mtext("BirdNET_retrained, 138 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+    mtext("BirdNET", side = 1, line = 3, outer = TRUE, at = 0.125, cex = 1, font = 1)
+    mtext("BirdNET-R", side = 1, line = 3, outer = TRUE, at = 0.375, cex = 1, font = 1)
+    mtext("RFCx", side = 1, line = 3, outer = TRUE, at = 0.625, cex = 1, font = 1)
+    mtext("Perch", side = 1, line = 3, outer = TRUE, at = 0.875, cex = 1, font = 1)
     
     # Bottom axis label (shared)
     mtext("NMDS1", side = 1, outer = TRUE, line = 1, cex = 0.8)
     
     # Left
-    mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
     
     # Left axis label (shared)
     mtext("NMDS1", side = 2, outer = TRUE, line = 1, cex = 0.8)
@@ -248,11 +284,11 @@ for (i in seq_along(divTypes)) {
     birdnetRe_subset_div <- birdNETRe_09_nmds1[, col_start:col_end]  # Extract columns for BirdNET_retrained
     
     png_filename <- paste0("Plots/betadiv/", divTypes[i], "_Threshold0.9", ".png")
-    png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+    png(png_filename, width = 220, height = 200, units = "mm", res = 1000)
     
     # Layout for 3 plots
-    layout(matrix(1:9, ncol = 3, byrow = TRUE),
-           widths = rep(1, 3),
+    layout(matrix(1:12, ncol = 4, byrow = TRUE),
+           widths = rep(1, 4),
            heights = rep(1, 3))
     
     par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
@@ -263,6 +299,7 @@ for (i in seq_along(divTypes)) {
     birdnet_col <- "#1f78b4"
     birdnetRe_col <- "#6a3d9a"
     rfc_col <- "#33a02c"
+    perch_col <- "#e66101"
     
     # Loop through q orders (0, 1, 2) 
     for (j in 1:cols_per_iter) {
@@ -348,21 +385,34 @@ for (i in seq_along(divTypes)) {
            labels = paste("R² =", round(r2_rfc, 2)), 
            col = rfc_col, 
            cex = 1.2)
+      
+      # ---------- Experts vs. Perch ----------
+      plot.new()
+      
+      text(
+        0.5,
+        0.5,
+        "No estimate",
+        col = perch_col,
+        cex = 1.3,
+        font = 1
+      )
     }
     
     # Top title
     mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
     
     # Bottom
-    mtext("BirdNET, 240 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
-    mtext("BirdNET_retrained, 127 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
-    mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+    mtext("BirdNET", side = 1, line = 3, outer = TRUE, at = 0.125, cex = 1, font = 1)
+    mtext("BirdNET-R", side = 1, line = 3, outer = TRUE, at = 0.375, cex = 1, font = 1)
+    mtext("RFCx", side = 1, line = 3, outer = TRUE, at = 0.625, cex = 1, font = 1)
+    mtext("Perch", side = 1, line = 3, outer = TRUE, at = 0.875, cex = 1, font = 1)
     
     # Bottom axis label (shared)
     mtext("NMDS1", side = 1, outer = TRUE, line = 1, cex = 0.8)
     
     # Left
-    mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+    mtext("Experts", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
     
     # Left axis label (shared)
     mtext("NMDS1", side = 2, outer = TRUE, line = 1, cex = 0.8)

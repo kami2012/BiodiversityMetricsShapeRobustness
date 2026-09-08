@@ -29,6 +29,10 @@ birdNET_TD_09 <- get(load("Data/3_birdNET/Threshold_0.9/alphadiv/TD_est_inci.rda
 birdNETRe_TD_05 <- get(load("Data/4_birdNET_retrained/Threshold_0.5/alphadiv/TD_est_inci.rda"))
 birdNETRe_TD_09 <- get(load("Data/4_birdNET_retrained/Threshold_0.9/alphadiv/TD_est_inci.rda"))
 
+# perch
+perch_TD_05 <- get(load("Data/5_perch/Threshold_0.5/alphadiv/TD_est_inci.rda"))
+
+
 ## Phylogenetic Diversity
 
 # experts
@@ -45,6 +49,9 @@ birdNET_PD_09 <- get(load("Data/3_birdNET/Threshold_0.9/alphadiv/PD_est_inci.rda
 # birdNET_retrained
 birdNETRe_PD_05 <- get(load("Data/4_birdNET_retrained/Threshold_0.5/alphadiv/PD_est_inci.rda"))
 birdNETRe_PD_09 <- get(load("Data/4_birdNET_retrained/Threshold_0.9/alphadiv/PD_est_inci.rda"))
+
+# perch
+perch_PD_05 <- get(load("Data/5_perch/Threshold_0.5/alphadiv/PD_est_inci.rda"))
 
 
 ## Functional Diversity
@@ -64,6 +71,9 @@ birdNET_FD_09 <- get(load("Data/3_birdNET/Threshold_0.9/alphadiv/FD_est_inci.rda
 birdNETRe_FD_05 <- get(load("Data/4_birdNET_retrained/Threshold_0.5/alphadiv/FD_est_inci.rda"))
 birdNETRe_FD_09 <- get(load("Data/4_birdNET_retrained/Threshold_0.9/alphadiv/FD_est_inci.rda"))
 
+# perch
+perch_FD_05 <- get(load("Data/5_perch/Threshold_0.5/alphadiv/FD_est_inci.rda"))
+
 
 
 #---------------------------------
@@ -80,6 +90,7 @@ birdNET_TD_05 <- birdNET_TD_05 %>% select(Assemblage, Order.q, qTD) %>% rename(b
 birdNET_TD_09 <- birdNET_TD_09 %>% select(Assemblage, Order.q, qTD) %>% rename(birdNET_09_qTD = qTD)
 birdNETRe_TD_05 <- birdNETRe_TD_05 %>% select(Assemblage, Order.q, qTD) %>% rename(birdNETRe_05_qTD = qTD)
 birdNETRe_TD_09 <- birdNETRe_TD_09 %>% select(Assemblage, Order.q, qTD) %>% rename(birdNETRe_09_qTD = qTD)
+perch_TD_05 <- perch_TD_05 %>% select(Assemblage, Order.q, qTD) %>% rename(perch_05_qTD = qTD)
 
 ## Phylogenetic Diversity
 
@@ -91,6 +102,7 @@ birdNET_PD_05 <- birdNET_PD_05 %>% select(Assemblage, Order.q, qPD) %>% rename(b
 birdNET_PD_09 <- birdNET_PD_09 %>% select(Assemblage, Order.q, qPD) %>% rename(birdNET_09_qPD = qPD)
 birdNETRe_PD_05 <- birdNETRe_PD_05 %>% select(Assemblage, Order.q, qPD) %>% rename(birdNETRe_05_qPD = qPD)
 birdNETRe_PD_09 <- birdNETRe_PD_09 %>% select(Assemblage, Order.q, qPD) %>% rename(birdNETRe_09_qPD = qPD)
+perch_PD_05 <- perch_PD_05 %>% select(Assemblage, Order.q, qPD) %>% rename(perch_05_qPD = qPD)
 
 ## Functional Diversity
 
@@ -102,12 +114,13 @@ birdNET_FD_05 <- birdNET_FD_05 %>% select(Assemblage, Order.q, qFD) %>% rename(b
 birdNET_FD_09 <- birdNET_FD_09 %>% select(Assemblage, Order.q, qFD) %>% rename(birdNET_09_qFD = qFD)
 birdNETRe_FD_05 <- birdNETRe_FD_05 %>% select(Assemblage, Order.q, qFD) %>% rename(birdNETRe_05_qFD = qFD)
 birdNETRe_FD_09 <- birdNETRe_FD_09 %>% select(Assemblage, Order.q, qFD) %>% rename(birdNETRe_09_qFD = qFD)
+perch_FD_05 <- perch_FD_05 %>% select(Assemblage, Order.q, qFD) %>% rename(perch_05_qFD = qFD)
 
 ## Threshold 0.5 and Threshold 0.9
 # List of dataframes to merge
-lst_alphadiv <- list(experts_TD, rfc_TD_05, rfc_TD_09, birdNET_TD_05, birdNET_TD_09, birdNETRe_TD_05, birdNETRe_TD_09,
-                     experts_PD, rfc_PD_05, rfc_PD_09, birdNET_PD_05, birdNET_PD_09, birdNETRe_PD_05, birdNETRe_PD_09,
-                     experts_FD, rfc_FD_05, rfc_FD_09, birdNET_FD_05, birdNET_FD_09, birdNETRe_FD_05, birdNETRe_FD_09)
+lst_alphadiv <- list(experts_TD, rfc_TD_05, rfc_TD_09, birdNET_TD_05, birdNET_TD_09, birdNETRe_TD_05, birdNETRe_TD_09, perch_TD_05,
+                     experts_PD, rfc_PD_05, rfc_PD_09, birdNET_PD_05, birdNET_PD_09, birdNETRe_PD_05, birdNETRe_PD_09, perch_PD_05,
+                     experts_FD, rfc_FD_05, rfc_FD_09, birdNET_FD_05, birdNET_FD_09, birdNETRe_FD_05, birdNETRe_FD_09, perch_FD_05)
 
 # Merge all dataframes by "Assemblage" and "Order.q"
 alphadiv <- Reduce(function(x, y) merge(x, y, by = c("Assemblage", "Order.q"), all = TRUE), lst_alphadiv)
@@ -115,9 +128,9 @@ alphadiv <- Reduce(function(x, y) merge(x, y, by = c("Assemblage", "Order.q"), a
 
 ## Threshold 0.5
 # List of dataframes to merge
-lst_alphadiv_05 <- list(experts_TD, rfc_TD_05, birdNET_TD_05, birdNETRe_TD_05,
-                        experts_PD, rfc_PD_05, birdNET_PD_05, birdNETRe_PD_05,
-                        experts_FD, rfc_FD_05, birdNET_FD_05, birdNETRe_FD_05)
+lst_alphadiv_05 <- list(experts_TD, rfc_TD_05, birdNET_TD_05, birdNETRe_TD_05, perch_TD_05,
+                        experts_PD, rfc_PD_05, birdNET_PD_05, birdNETRe_PD_05, perch_PD_05,
+                        experts_FD, rfc_FD_05, birdNET_FD_05, birdNETRe_FD_05, perch_FD_05)
 
 # Merge all dataframes by "Assemblage" and "Order.q"
 alphadiv_05 <- Reduce(function(x, y) merge(x, y, by = c("Assemblage", "Order.q"), all = TRUE), lst_alphadiv_05)
@@ -151,17 +164,25 @@ divTypes <- c("TD", "PD", "FD")
 titles <- c("Taxonomic Alpha Diversity (Threshold 0.5)", "Phylogenetic Alpha Diversity (Threshold 0.5)", "Functional Alpha Diversity (Threshold 0.5)") 
 
 for (i in seq_along(divTypes)) {
-  col_range <- c(1:2, (3:6) + (i-1) * 4) 
+  col_range <- c(1:2, (3:7) + (i - 1) * 5) 
   df_subset_div <- alphadiv_05[, col_range]  # Extract columns
   
   # Correctly format the file name using paste0()
   png_filename <- paste0("Plots/alphadiv/", divTypes[i], "_Threshold0.5.png")
-  png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+  png(
+    png_filename,
+    width = 220,
+    height = 200,
+    units = "mm",
+    res = 1000
+  )
 
   # Layout for 3 plots
-  layout(matrix(1:9, ncol = 3, byrow = TRUE),
-         widths = rep(1, 3),
-         heights = rep(1, 3))
+  layout(
+    matrix(1:12, nrow = 3, ncol = 4, byrow = TRUE),
+    widths = rep(1, 4),
+    heights = rep(1, 3)
+  )
   
   par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
       oma = c(5, 5, 3, 3))    # outer margins for shared axes and title
@@ -172,6 +193,7 @@ for (i in seq_along(divTypes)) {
   birdnet_col <- "#1f78b4"
   birdnetRe_col <- "#6a3d9a"
   rfc_col <- "#33a02c"
+  perch_col <- "#e66101"
 
   # Define q orders
   q_orders <- c(0, 1, 2)
@@ -255,21 +277,67 @@ for (i in seq_along(divTypes)) {
          labels = paste("R² =", round(r2_rfc, 2)), 
          col = rfc_col, 
          cex = 1.2)
+    
+    # Experts vs. Perch 
+    lm_perch <- lm(df_subset_div_q[[3]] ~ df_subset_div_q[[7]])
+    r2_perch <- summary(lm_perch)$r.squared
+    
+    # Add R² for RFC
+    r2_results <- rbind(r2_results, data.frame(
+      Model = "Perch",
+      Threshold = 0.5,
+      Diversity = divTypes[i],
+      q = q,
+      R2 = r2_perch
+    ))
+    
+    plot(df_subset_div_q[[7]], df_subset_div_q[[3]],  
+         pch = 1,
+         col = adjustcolor(perch_col, alpha.f = 0.4))
+    abline(lm_perch, col = perch_col, lwd = 2)
+    
+    # Add R² to the plot
+    usr_coords <- par("usr") 
+    text(x = usr_coords[1] + (usr_coords[2] - usr_coords[1]) * 0.22,  
+         y = usr_coords[4] - (usr_coords[4] - usr_coords[3]) * 0.1, 
+         labels = paste("R² =", round(r2_perch, 2)), 
+         col = perch_col, 
+         cex = 1.2)
   }
 
   # Top title
   mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
   
   # Bottom
-  mtext("BirdNET, 334 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
-  mtext("BirdNET_retrained, 138 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
-  mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+  mtext(
+    "BirdNET",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.125, cex = 1
+  )
+  
+  mtext(
+    "BirdNET-R",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.375, cex = 1
+  )
+  
+  mtext(
+    "RFCx",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.625, cex = 1
+  )
+  
+  mtext(
+    "Perch",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.875, cex = 1
+  )
   
   # Bottom axis label (shared)
   mtext("Diversity", side = 1, outer = TRUE, line = 1, cex = 0.8)
   
   # Left
-  mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+  mtext("Experts", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
   
   # Left axis label (shared)
   mtext("Diversity", side = 2, outer = TRUE, line = 1, cex = 0.8)
@@ -292,17 +360,25 @@ divTypes <- c("TD", "PD", "FD")
 titles <- c("Taxonomic Alpha Diversity (Threshold 0.9)", "Phylogenetic Alpha Diversity (Threshold 0.9)", "Functional Alpha Diversity (Threshold 0.9)") 
 
 for (i in seq_along(divTypes)) {
-  col_range <- c(1:2, (3:6) + (i-1) * 4) 
+  col_range <- c(1:2, (3:6) + (i - 1) * 4)
   df_subset_div <- alphadiv_09[, col_range]  # Extract columns
   
   # Correctly format the file name using paste0()
   png_filename <- paste0("Plots/alphadiv/", divTypes[i], "_Threshold0.9.png")
-  png(png_filename, width = 170, height = 200, units = "mm", res = 1000)
+  png(
+    png_filename,
+    width = 220,
+    height = 200,
+    units = "mm",
+    res = 1000
+  )
   
-  # Layout for 3 plots
-  layout(matrix(1:9, ncol = 3, byrow = TRUE),
-         widths = rep(1, 3),
-         heights = rep(1, 3))
+  # Layout for 4 plots
+  layout(
+    matrix(1:12, nrow = 3, ncol = 4, byrow = TRUE),
+    widths = rep(1, 4),
+    heights = rep(1, 3)
+  )
   
   par(mar = c(2, 2, 1, 1),    # inner margins: bottom, left, top, right
       oma = c(5, 5, 3, 3))    # outer margins for shared axes and title
@@ -312,6 +388,7 @@ for (i in seq_along(divTypes)) {
   birdnet_col <- "#1f78b4"
   birdnetRe_col <- "#6a3d9a"
   rfc_col <- "#33a02c"
+  perch_col     <- "#e66101"
   
   # Define q orders
   q_orders <- c(0, 1, 2)
@@ -395,21 +472,53 @@ for (i in seq_along(divTypes)) {
          labels = paste("R² =", round(r2_rfc, 2)), 
          col = rfc_col, 
          cex = 1.2)
+    
+    # Perch: no result available for threshold 0.9
+    plot.new()
+    box()
+    
+    text(
+      x = 0.5,
+      y = 0.5,
+      labels = "No estimate",
+      col = perch_col,
+      cex = 1.2
+    )
   }
   
   # Top title
   mtext(titles[i], side = 3, line = 1, outer = TRUE, at = 0.50, cex = 1.4, font = 1)
   
   # Bottom
-  mtext("BirdNET, 240 species", side = 1, line = 3, outer = TRUE, at = 0.12, cex = 1, font = 1)
-  mtext("BirdNET_retrained, 127 species", side = 1, line = 3, outer = TRUE, at = 0.5, cex = 1, font = 1)
-  mtext("RFCx, 75 species", side = 1, line = 3, outer = TRUE, at = 0.88, cex = 1, font = 1)
+  mtext(
+    "BirdNET",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.125, cex = 1
+  )
+  
+  mtext(
+    "BirdNET-R",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.375, cex = 1
+  )
+  
+  mtext(
+    "RFCx",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.625, cex = 1
+  )
+  
+  mtext(
+    "Perch",
+    side = 1, line = 3, outer = TRUE,
+    at = 0.875, cex = 1
+  )
   
   # Bottom axis label (shared)
   mtext("Diversity", side = 1, outer = TRUE, line = 1, cex = 0.8)
   
   # Left
-  mtext("Experts, 334 species", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
+  mtext("Experts", side = 2, line = 3, outer = TRUE, at = 0.50, cex = 1, font = 1)
   
   # Left axis label (shared)
   mtext("Diversity", side = 2, outer = TRUE, line = 1, cex = 0.8)
