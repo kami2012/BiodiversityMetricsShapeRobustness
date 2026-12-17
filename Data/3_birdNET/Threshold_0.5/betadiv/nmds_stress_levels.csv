@@ -1,3 +1,10 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:ced942b7356ed83601fd9283dc6ead29c15f1c9e3abfafde27e1fd479ea3fb06
-size 366
+"Matrix","Stress"
+"birdnet_05_TD_q0",0.215435640759748
+"birdnet_05_TD_q1",0.135322288247808
+"birdnet_05_TD_q2",0.187467858438011
+"birdnet_05_FD_q0",0.0595495890106564
+"birdnet_05_FD_q1",0.0247464134960149
+"birdnet_05_FD_q2",0.0801950802398407
+"birdnet_05_PD_q0",0.0678223261675093
+"birdnet_05_PD_q1",0.0483185145468125
+"birdnet_05_PD_q2",0.162396944563826
